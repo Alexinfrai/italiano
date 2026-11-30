@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇮🇹 Tra · Con · Su · Per</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1510;--card:#251d16;--card2:#2c2219;--line:#3a2d22;--txt:#f4ede2;--muted:#9c8b76;--oro:#d9a441;--oro2:#e6bd5c;--verde:#6ba368;--verde2:#7fbf7a;--terra:#c96f4a;--rosso:#c1553f;--blu:#4f8a86;--viola:#a06a86;--green-bg:rgba(107,163,104,.16);--red-bg:rgba(193,85,63,.16);--shadow:0 8px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;line-height:1.5}
+header{text-align:center;padding:28px 18px 16px;background:linear-gradient(135deg,#1b1510,#7a4a1e 55%,#3a2416);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+header::after{content:'🌉';position:absolute;font-size:7rem;opacity:.06;top:50%;left:50%;transform:translate(-50%,-50%)}
+header .flag{font-size:1.8rem;letter-spacing:.3em;position:relative}
+header h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(1.5rem,5vw,2.4rem);color:var(--oro2);margin:.08em 0 .04em;position:relative}
+header p{color:var(--muted);font-size:.86rem;font-style:italic;font-family:'Fraunces',serif;position:relative}
+#api{background:#150f0b;border-bottom:1px solid var(--line);padding:8px 14px;font-size:.72rem}
+.api-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.api-in{flex:1;min-width:150px;background:var(--card2);border:1px solid var(--line);border-radius:7px;color:var(--txt);font-size:.76rem;padding:7px 10px;outline:none;font-family:'Inter'}
+.btn-c{background:var(--terra);border:none;border-radius:7px;color:#fff;font-weight:700;font-size:.74rem;padding:7px 13px;cursor:pointer}
+.btn-x{background:var(--card2);border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:.74rem;padding:7px 10px;cursor:pointer}
+#st{font-size:.66rem;margin-top:4px;min-height:12px;color:var(--muted)}#st.ok{color:var(--verde2)}#st.err{color:var(--rosso)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5a4a3a;margin-right:5px}.dot.on{background:var(--verde)}
+.hint{font-size:.64rem;color:#7a6a58;margin-top:5px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 80px}
+.nav{display:flex;gap:7px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.nb{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:9px 18px;border-radius:99px;font-weight:700;font-size:.86rem;cursor:pointer;transition:.15s}
+.nb.on{background:var(--terra);border-color:var(--terra);color:#fff}
+.tab{display:none}.tab.on{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card2c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card2c::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--oro),var(--terra))}
+.card2c h3{font-family:'Fraunces',serif;color:var(--oro2);font-size:1.08rem;margin-bottom:10px}
+.note{margin-top:9px;font-size:.83rem;color:#cabfd8;background:rgba(155,127,224,.08);border-left:3px solid var(--viola);padding:7px 11px;border-radius:0 8px 8px 0;line-height:1.55}
+.note:first-child{margin-top:0}
+.catlbl{font-family:'Fraunces',serif;color:var(--oro2);font-size:.95rem;margin:14px 0 7px;display:flex;align-items:center;gap:6px}
+.catlbl:first-child{margin-top:0}
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{border:1px solid var(--line);background:var(--card2);color:var(--muted);padding:5px 12px;border-radius:99px;font-size:.74rem;font-weight:700;cursor:pointer}
+.fchip.on{background:var(--oro);border-color:var(--oro);color:#1a1206}
+.srch{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:.9rem;padding:9px 12px;outline:none;font-family:'Inter';margin-bottom:12px}
+.srch:focus{border-color:var(--oro)}
+.idiom{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px;cursor:pointer}
+.idiom:hover{border-color:var(--oro)}
+.idiom .ic{font-size:1.4rem;flex:0 0 auto}
+.idiom .body{flex:1}
+.idiom .ph{font-family:'Fraunces',serif;font-weight:700;color:var(--oro2);font-size:1.02rem}
+.idiom .ru{color:var(--muted);font-size:.82rem}
+.idiom .spk{background:none;border:none;color:var(--viola);cursor:pointer;font-size:1rem;opacity:.7}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden}
+.vc-head{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer}
+.vc-head .inf{font-family:'Fraunces',serif;font-weight:700;font-size:1.25rem;color:var(--oro2)}
+.vc-head .vemoji{font-size:1.6rem;line-height:1;flex:0 0 auto}
+.vc-head .ru{color:var(--muted);font-size:.9rem;flex:1}
+.vc-head .badge{font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted)}
+.vc-head .badge.irr{color:var(--rosso);border-color:var(--rosso)}
+.vc-head .badge.ess{color:var(--blu);border-color:var(--blu)}
+.vc-head .badge.ref{color:var(--viola);border-color:var(--viola)}
+.vc-head .spk{background:none;border:none;color:var(--viola);cursor:pointer;font-size:1.05rem;opacity:.65}
+.vc-head .chev{color:var(--muted);transition:.2s;font-size:.8rem}
+.vc.open .chev{transform:rotate(90deg)}
+.vc-body{display:none;padding:0 15px 14px;border-top:1px solid var(--line)}
+.vc.open .vc-body{display:block;animation:fade .25s}
+.sect{margin-top:12px}
+.sect h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--oro);margin-bottom:7px}
+.conj{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cr{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.92rem}
+.cr .pn{color:var(--muted);font-size:.8rem;white-space:nowrap}.cr .vf{font-family:'Fraunces',serif;font-weight:700;color:var(--txt);text-align:right}
+.ppnote{color:var(--muted);font-size:.78rem;margin-top:6px}
+.modes{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar{flex:1;height:8px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--oro));transition:.4s}
+.prog .n{font-weight:700;font-size:.8rem;color:var(--muted)}.prog .n b{color:var(--verde2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:40px 20px 24px;box-shadow:var(--shadow);text-align:center;min-height:210px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--oro),var(--terra));border-radius:18px 18px 0 0}
+.card .tag{position:absolute;top:12px;right:14px;font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.card .cue{color:var(--muted);font-size:.84rem;font-style:italic;font-family:'Fraunces',serif;margin-bottom:6px}
+.card .big-q{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:600;color:var(--txt)}
+.card .big-q.sm{font-size:1.12rem;font-weight:400;font-style:italic;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:11px 14px;border-radius:10px;cursor:pointer;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;transition:.15s;text-align:center}
+.opt:hover{border-color:var(--oro);color:var(--oro2)}
+.opt.ok{background:var(--green-bg);border-color:var(--verde);color:var(--verde2)}
+.opt.no{background:var(--red-bg);border-color:var(--rosso);color:var(--terra)}
+.sub{display:flex;justify-content:space-between;margin-top:13px;font-size:.78rem}
+.sub button{background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:'Inter';font-size:.78rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.q.ok{border-color:var(--verde)}
+.q .qt{font-size:1.02rem;line-height:1.7}
+.qopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qo{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:7px 13px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.96rem;text-align:left}
+.qo:hover{border-color:var(--oro);color:var(--oro2)}.qo.ok{background:var(--green-bg);border-color:var(--verde);color:var(--verde2)}.qo.no{background:var(--red-bg);border-color:var(--rosso);color:var(--terra)}
+.bigbtn{display:inline-block;margin-top:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-family:'Inter';font-weight:700;font-size:.84rem;padding:9px 16px;border-radius:10px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}footer a{color:var(--oro)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(60px);background:var(--oro);color:#1a1206;font-weight:700;padding:11px 20px;border-radius:99px;box-shadow:var(--shadow);opacity:0;transition:.35s;z-index:60;font-size:.9rem}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.pc-head{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);border-top:4px solid var(--pc)}
+.pc-head .pn{font-family:'Fraunces',serif;font-weight:700;font-size:2rem;color:var(--pc);line-height:1;min-width:58px}
+.pc-head .pq{color:var(--muted);font-size:.84rem;line-height:1.35}
+.pc-body{padding:6px 16px 14px}
+.rl{margin-top:11px}
+.rl h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--pc);margin-bottom:6px}
+.exs{display:flex;flex-wrap:wrap;gap:6px}
+.ex{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:5px 10px;cursor:pointer;font-size:.9rem;line-height:1.3}
+.ex:hover{border-color:var(--pc)}
+.ex b{font-family:'Fraunces',serif;color:var(--txt)}
+.ex i{display:block;color:var(--muted);font-size:.74rem;font-style:normal}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.twin div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:.86rem;cursor:pointer}
+.twin div i{display:block;color:var(--muted);font-size:.74rem;font-style:normal}
+.twin b{font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:6px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 7px;text-align:center}
+.tbl th{color:var(--oro);background:var(--card2);font-weight:700}
+.tbl td:first-child{font-weight:700;text-align:left}
+ol.steps{margin:6px 0 0 20px;font-size:.88rem;line-height:1.7;color:var(--txt)}
+ol.steps b{color:var(--oro2)}
+.blank{display:inline-block;min-width:44px;border-bottom:2px solid var(--oro);text-align:center;color:transparent;margin:0 2px}
+.hl{font-weight:800;font-family:'Fraunces',serif}
+.bad{font-weight:800;font-family:'Fraunces',serif;color:var(--rosso);text-decoration:line-through}
+.fb{margin-top:14px;text-align:left;border-radius:11px;padding:11px 13px;font-size:.86rem;line-height:1.55;border:1px solid var(--line);background:var(--card2)}
+.fb.ok{border-color:var(--verde);background:var(--green-bg)}.fb.no{border-color:var(--rosso);background:var(--red-bg)}
+.fb .fh{font-weight:800;margin-bottom:3px}.fb.ok .fh{color:var(--verde2)}.fb.no .fh{color:var(--terra)}
+.fb .fs{font-family:'Fraunces',serif;font-size:1rem}
+.fb .fru{color:var(--muted)}
+.fb .frule{margin-top:4px;color:#cabfd8}
+.optrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.opt.p{font-size:1.15rem;font-weight:800}
+.opt.long{font-size:.86rem;font-family:'Inter';font-weight:600;line-height:1.35}
+.qn{color:var(--muted);font-weight:700;margin-right:4px}
+.qru{color:var(--muted);font-size:.8rem;margin-top:2px}
+.qexp{font-size:.82rem;line-height:1.5;margin-top:8px;color:#cabfd8}
+.qexp.no b.k{color:var(--terra)}.qexp.ok b.k{color:var(--verde2)}
+.sumcard{text-align:center}
+.sumcard .big{font-family:'Fraunces',serif;font-size:2rem;color:var(--oro2)}
+.ml{text-align:left;font-size:.84rem;margin-top:10px}
+.ml div{border-top:1px solid var(--line);padding:6px 0}
+.pill{display:inline-block;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 8px;color:#1a1206;margin-right:6px;vertical-align:middle}
+.cnt{color:var(--muted);font-weight:400;font-size:.8rem}
+.weak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.weak-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.84rem;color:var(--oro);margin-bottom:6px}
+.weak .filterbar{margin:6px 0 0}
+.weak-n{font-size:.78rem;color:var(--muted)}
+.fact{font-size:.9rem;line-height:1.65}
+.fact b{color:var(--oro2)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:10px}
+.rev-h{font-family:'Fraunces',serif;font-size:1.15rem;color:var(--oro2);font-weight:700}
+.rev-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:7px 0;cursor:pointer;font-size:.92rem}
+.rev-r:first-of-type{border-top:none}
+.rev-r b{font-family:'Fraunces',serif}
+.rev-r i{color:var(--muted);font-style:normal;font-size:.82rem;flex:1;min-width:120px}
+</style>
+</head>
+<body>
+<header>
+  <div class="flag">🇮🇹</div>
+  <h1>Tra · Con · Su · Per</h1>
+  <p>Четыре предлога, которых нет в русской логике: правила, неочевидное, тренажёр</p>
+</header>
+<div id="api">
+  <div class="api-row"><span><span class="dot" id="dot"></span>🔊 Google TTS</span>
+    <input class="api-in" id="key" type="password" placeholder="API ключ (необязательно)">
+    <button class="btn-c" onclick="connectKey()">OK</button>
+    <button class="btn-x" id="clr" style="display:none" onclick="clearKey()">✕</button></div>
+  <div id="st"></div><div class="hint" id="hint">Тот же ключ, что в словаре. Без ключа — голос браузера.</div>
+</div>
+<div class="wrap">
+  <div class="nav">
+    <button class="nb on" onclick="tab('rules',this)">📖 Правила</button>
+    <button class="nb" onclick="tab('facts',this)">💡 Неочевидное</button>
+    <button class="nb" onclick="tab('rev',this)">🇷🇺 С русского</button>
+    <button class="nb" onclick="tab('ex',this)">💬 Примеры</button>
+    <button class="nb" onclick="tab('train',this)">🏋️ Тренажёр</button>
+    <button class="nb" onclick="tab('test',this)">📝 Тест</button>
+  </div>
+
+  <div class="tab on" id="rules">
+    <div class="card2c">
+      <h3>🧭 Как выбрать за две секунды</h3>
+      <ol class="steps">
+        <li><b>Два предмета или группа?</b> «между», «среди» — <b>tra / fra</b>.</li>
+        <li><b>Время в будущем?</b> «через два дня» — <b>tra / fra</b>. «За два дня» (уложился) — <b>in</b>, «два дня» (длилось и кончилось) — <b>per</b>, «уже два дня» — <b>da</b>.</li>
+        <li><b>Вместе с кем-то или чем-то, чем делаю, как делаю?</b> — <b>con</b>.</li>
+        <li><b>Поверхность, экран, тема текста?</b> — <b>su</b>.</li>
+        <li><b>Цель, «чтобы», «для», «из-за», направление отъезда, цена?</b> — <b>per</b>.</li>
+        <li>Если по-русски «через» — остановись: время → <b>tra</b>, место → <b>per</b>.</li>
+      </ol>
+    </div>
+
+    <div class="card2c">
+      <h3>⚖️ TRA = FRA</h3>
+      <div class="note">Это <b>одно и то же слово</b>, выбор чисто на слух: не ставим два похожих слога подряд.</div>
+      <div class="twin"><div onclick="speak('Parto fra tre giorni')"><b>fra</b> tre giorni<i>не «tra tre»</i></div><div onclick="speak('Litigano tra fratelli')"><b>tra</b> fratelli<i>не «fra fratelli»</i></div></div>
+      <div class="twin"><div onclick="speak('Ci vediamo fra trenta minuti')"><b>fra</b> trenta minuti<i>не «tra trenta»</i></div><div onclick="speak('Il confine tra Francia e Italia')"><b>tra</b> Francia<i>не «fra Francia»</i></div></div>
+      <div class="note">В тренажёре есть отдельный режим <b>«tra или fra?»</b> — ухо настраивается за пять минут.</div>
+    </div>
+
+    <div id="rulesbody"></div>
+
+    <div class="card2c">
+      <h3>⏱️ Один «час» — четыре предлога</h3>
+      <div class="twin"><div onclick="speak(&quot;Ho studiato per un'ora&quot;)"><b>per</b> un'ora<i>занимался час (закончилось)</i></div><div onclick="speak(&quot;Arrivo tra un'ora&quot;)"><b>tra</b> un'ora<i>через час (будущее)</i></div></div>
+      <div class="twin"><div onclick="speak(&quot;L'ho fatto in un'ora&quot;)"><b>in</b> un'ora<i>успел за час</i></div><div onclick="speak(&quot;Ti aspetto da un'ora&quot;)"><b>da</b> un'ora<i>жду уже час</i></div></div>
+    </div>
+
+    <div class="card2c">
+      <h3>⚖️ Пары-близнецы</h3>
+      <div class="twin"><div onclick="speak('Passo per Firenze')">passare <b>per</b> Firenze<i>через город, по пути</i></div><div onclick="speak('Passo da Marco')">passare <b>da</b> Marco<i>заглянуть к Марко</i></div></div>
+      <div class="twin"><div onclick="speak('Il libro è sul tavolo')"><b>su</b> il tavolo → sul tavolo<i>на столе, касается</i></div><div onclick="speak('L\'aereo vola sopra la città')"><b>sopra</b> la città<i>над городом, не касаясь</i></div></div>
+      <div class="twin"><div onclick="speak('Conto su di te')">contare <b>su</b> di te<i>рассчитывать на тебя</i></div><div onclick="speak('Conto di finire domani')">contare <b>di</b> finire<i>рассчитывать закончить</i></div></div>
+      <div class="twin"><div onclick="speak('Vado con l\'autobus')"><b>con</b> l'autobus<i>на этом автобусе</i></div><div onclick="speak('Vado in autobus')"><b>in</b> autobus<i>автобусом вообще</i></div></div>
+      <div class="twin"><div onclick="speak('Un libro su Venezia')">un libro <b>su</b> Venezia<i>книга о Венеции</i></div><div onclick="speak('Parliamo di Venezia')">parlare <b>di</b> Venezia<i>говорить о Венеции</i></div></div>
+      <div class="twin"><div onclick="speak('Te lo dico per telefono')"><b>per</b> telefono<i>по телефону — канал</i></div><div onclick="speak('Ho aperto con la chiave')"><b>con</b> la chiave<i>ключом — в руке</i></div></div>
+    </div>
+
+    <div class="card2c">
+      <h3>🔗 Слияние с артиклем</h3>
+      <div class="note">Из этой четвёрки сливается <b>только SU</b>. У <b>con</b> слияние необязательное и разговорное. <b>Per, tra, fra</b> не сливаются <b>никогда</b>: <i>per il lavoro, tra i fratelli</i>.</div>
+      <table class="tbl"><tr><th></th><th>il</th><th>lo</th><th>la</th><th>l'</th><th>i</th><th>gli</th><th>le</th></tr>
+      <tr><td>su</td><td>sul</td><td>sullo</td><td>sulla</td><td>sull'</td><td>sui</td><td>sugli</td><td>sulle</td></tr>
+      <tr><td>con</td><td>col</td><td>—</td><td>—</td><td>—</td><td>coi</td><td>—</td><td>—</td></tr>
+      <tr><td>per</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>tra / fra</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></table>
+      <div class="note">В тренажёре и тесте пропуск всегда на «чистый» предлог, без артикля — чтобы думать о смысле, а не о форме.</div>
+    </div>
+
+    <div class="card2c">
+      <h3>🙋 После предлога — ударное местоимение</h3>
+      <div class="note"><b>con me, per te, tra me e te</b> (не «con mi»). А <b>su</b> перед местоимением требует ещё и <b>di</b>: <i onclick="speak('Conto su di me')">contare su di me</i>. С местоимениями <b>tra</b> тоже любит <b>di</b>: <i onclick="speak('tra di noi')">tra di noi</i>.</div>
+    </div>
+  </div>
+
+  <div class="tab" id="facts">
+    <div class="card2c">
+      <h3>💡 Неочевидное</h3>
+      <div class="note">То, что обычно не пишут в учебнике, но на чём спотыкаются все. Нажми на пример, чтобы услышать.</div>
+    </div>
+    <div id="factsbody"></div>
+  </div>
+
+  <div class="tab" id="rev">
+    <div class="card2c">
+      <h3>🇷🇺 С русского: один предлог → несколько итальянских</h3>
+      <div class="note">Главная ловушка не в том, что значит <i>per</i>, а в том, что русское «через» или «на» разбегается на разные предлоги. Ищи по русскому слову.</div>
+      <input class="srch" id="revq" type="search" placeholder="🔎 через, на, за, с, по, для, из-за…" oninput="renderRev()">
+    </div>
+    <div id="revlist"></div>
+  </div>
+
+  <div class="tab" id="ex">
+    <div class="card2c">
+      <h3>💬 Примеры <span class="cnt" id="excnt"></span></h3>
+      <div class="note">Нажми на предложение, чтобы услышать его. Предлог выделен цветом, над группой — правило.</div>
+      <div class="filterbar" id="exfilt" style="margin-top:12px"></div>
+      <input class="srch" id="exsearch" type="search" placeholder="🔎 Поиск (итал. или рус.)" oninput="renderEx()">
+      <div id="exlist"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="train">
+    <div class="modes" id="trmodes">
+      <button class="nb on" style="font-size:.76rem;padding:7px 12px" onclick="setTM('fill',this)">✏️ вставь</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('ru',this)">🇷🇺 по переводу</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('audio',this)">🎧 на слух</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('err',this)">🔎 найди ошибку</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('why',this)">🧠 почему?</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('sound',this)">🔊 tra или fra?</button>
+    </div>
+    <div id="weak"></div>
+    <div class="filterbar" id="trset" style="justify-content:center"></div>
+    <div class="prog"><span class="n">Верно: <b id="ok">0</b> / <span id="tot">0</span></span><div class="bar"><i id="fill"></i></div><span class="n" id="streak"></span></div>
+    <div class="card" id="card"></div>
+    <div class="sub"><button onclick="nextT()">→ Пропустить</button><button onclick="resetT()">↺ Заново</button></div>
+  </div>
+
+  <div class="tab" id="test">
+    <div class="filterbar" id="tset" style="justify-content:center"></div>
+    <div class="filterbar" id="tcnt" style="justify-content:center"></div>
+    <div class="prog"><span class="n">Верно: <b id="tok">0</b> / <span id="ttot">0</span></span><div class="bar"><i id="tfill"></i></div></div>
+    <div id="testbody"></div>
+    <div id="tsum"></div>
+    <div style="text-align:center"><button class="bigbtn" onclick="buildTest()">↺ Новый тест</button></div>
+  </div>
+
+  <footer>озвучка Neural2 · <a href="di-da-in-a.html">Di · Da · In · A</a> · <a href="index.html">← Главная</a></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CFG={key:'tcsp',order:['tra','con','su','per'],sets:{all:['tra','con','su','per'],time:['tra','per'],thing:['con','su']},setLbl:{all:'Все четыре',time:'TRA / PER',thing:'CON / SU'},sound:true};
+
+const PREPS={
+tra:{n:'TRA / FRA',c:'#a06a86',q:'между · среди · через (в будущем)'},
+con:{n:'CON',c:'#4f8a86',q:'с кем · чем · как'},
+su:{n:'SU',c:'#6ba368',q:'на · о чём · из (скольких)'},
+per:{n:'PER',c:'#c96f4a',q:'для · чтобы · из-за · через (место)'}};
+
+const TAGS={
+'tra-between':{name:'между (двумя)',rule:'<b>tra / fra</b> = «между» двумя точками, людьми, вещами: <i>tra Gdansk e Varsavia, tra me e te</i>. Предлог <b>никогда не сливается с артиклем</b>: <i>tra i due fratelli</i>, а не «trai».'},
+'tra-among':{name:'среди (многих)',rule:'«Среди» целой группы — тоже <b>tra / fra</b>: <i>tra i miei colleghi, tra tutti, tra gli amici</i>. Русское «среди» и «между» в итальянском одно слово.'},
+'tra-future':{name:'через (в будущем)',rule:'«Через сколько-то времени» — только <b>tra / fra</b> и только о будущем: <i>tra due giorni, fra un\'ora</i>. О прошлом так сказать нельзя: «два дня назад» — <i>due giorni fa</i>.'},
+'tra-pron':{name:'tra di noi, tra di loro',rule:'Перед местоимениями обычно вставляют <b>di</b>: <i>tra di noi, tra di loro, tra di voi</i>. Но с me и te — без него: <i>tra me e te</i>.'},
+'con-who':{name:'с кем, с чем (вместе)',rule:'<b>con</b> = «с»: совместность и состав: <i>con mia moglie, con gli amici, il caffè con latte, una pizza con funghi</i>.'},
+'con-means':{name:'чем, на чём (инструмент и транспорт)',rule:'Орудие и средство передвижения — <b>con</b>: <i>con le mani, con la chiave, con l\'autobus, con il treno</i>. Форма <i>in treno / in autobus</i> тоже верна: <b>in</b> — просто «на транспорте», <b>con</b> — «вот на этом конкретном».'},
+'con-how':{name:'как? (образ действия)',rule:'<b>con</b> + существительное = наречие: <i>con calma</i> (спокойно), <i>con piacere</i> (с удовольствием), <i>con attenzione</i> (внимательно).'},
+'con-circ':{name:'при таких обстоятельствах',rule:'<b>con</b> вводит обстоятельства, из-за которых всё и происходит: <i>con questo freddo</i> (в такой холод), <i>con il tempo</i> (со временем), <i>con un po\' di pazienza</i> (если чуть потерпеть).'},
+'su-surface':{name:'на поверхности',rule:'<b>su</b> = «на» с касанием поверхности: <i>su una sedia, su questo tavolo, su questa riga</i>. С определённым артиклем сливается: <i>sul tavolo, sulla sedia, sui libri</i>.'},
+'su-net':{name:'в интернете, в приложении',rule:'Русское «в интернете» по-итальянски — <b>su</b>: <i>su internet, su WhatsApp, su YouTube, su Instagram, su Google</i>. «In internet» — типичная ошибка.'},
+'su-about':{name:'о чём (книга, статья, фильм)',rule:'<b>su</b> = «о» для текстов и материалов: <i>un libro su Venezia, un articolo su questo tema, un documentario su Napoli</i>. А вот «говорить о» — <i>parlare <b>di</b></i>.'},
+'su-out':{name:'из скольких (статистика)',rule:'<b>su</b> = русское «из» в пропорции: <i>otto su dieci</i> (восемь из десяти), <i>uno su tre</i>, <i>nove volte su dieci</i>.'},
+'su-verb':{name:'salire su, contare su',rule:'Глаголы, которые требуют <b>su</b>: <i>salire su</i> (садиться в транспорт, залезать), <i>contare su</i> (рассчитывать на). С местоимением — <i>contare su <b>di</b> me / di te</i>.'},
+'per-goal':{name:'для кого, для чего, чтобы',rule:'<b>per</b> = цель и адресат: <i>per lavoro, per te, per la cena</i>, а с инфинитивом — «чтобы»: <i>per imparare, per capire</i>.'},
+'per-dir':{name:'направление: partire per…',rule:'<b>per</b> показывает пункт назначения у движения и транспорта: <i>partire per Roma, il treno per Milano</i>. «Ехать в Рим» — <i>andare <b>a</b> Roma</i>, но «уезжать в Рим» — <i>partire <b>per</b> Roma</i>.'},
+'per-dur':{name:'как долго (период закончился)',rule:'<b>per</b> + отрезок времени = «в течение», действие уже завершилось: <i>ho lavorato lì per tre anni</i>. Если действие длится до сих пор — <b>da</b>: <i>lavoro qui da tre anni</i>.'},
+'per-through':{name:'через какое место',rule:'«Через, по пути» — <b>per</b>: <i>passare per Firenze, tornare per un\'altra strada</i>. Не путай с <i>passare <b>da</b> Marco</i> — «заглянуть к Марко».'},
+'per-cause':{name:'из-за чего',rule:'<b>per</b> = «из-за»: <i>per la pioggia, per il traffico, per il lavoro</i>. Для сильной причины бывает и <i>a causa di</i>, но в живой речи почти всегда <b>per</b>.'},
+'per-opinion':{name:'grazie per… · per me (по-моему)',rule:'Устойчивое: <i>grazie per…</i> (спасибо за), <i>scusa per…</i> (извини за), <i>per me</i> — «по-моему» и «мне» в заказе: <i>per me un caffè</i>.'},
+'per-means':{name:'по телефону, по почте, случайно',rule:'Канал связи — <b>per</b>: <i>per telefono, per email, per posta</i>. Сюда же <i>per caso</i> (случайно).'},
+'per-price':{name:'за сколько (цена)',rule:'Цена обмена — <b>per</b>: <i>l\'ho comprato per venti euro, l\'ho venduta per cento euro</i>.'},
+'per-sto':{name:'sto per + инфинитив (вот-вот)',rule:'<b>stare per</b> + инфинитив = «вот-вот, сейчас»: <i>sto per uscire</i> (я уже выхожу), <i>il film sta per cominciare</i> (фильм вот-вот начнётся).'}};
+
+const RULES=[
+{p:'tra',lead:'между · среди · через (в будущем)',note:'<b>TRA = FRA</b> — это одно и то же слово, разницы в значении нет. Выбирают то, что лучше звучит: не хочется двух похожих слогов подряд. Поэтому <i>fra tre giorni</i> (а не «tra tre»), но <i>tra fratelli</i> (а не «fra fratelli»).',items:[
+ ['Между',[['tra Gdansk e Varsavia','между Гданьском и Варшавой'],['tra me e te','между мной и тобой'],['tra la banca e il bar','между банком и баром']]],
+ ['Среди',[['tra i miei colleghi','среди моих коллег'],['tra tutti','среди всех'],['tra amici','среди друзей']]],
+ ['Через (только о будущем)',[['tra due giorni','через два дня'],["fra un'ora",'через час'],['tra poco','скоро, вот-вот']]],
+ ['С местоимениями',[['tra di noi','между нами'],['tra di loro','между ними']]]]},
+{p:'con',lead:'с кем · чем · как',items:[
+ ['С кем, с чем',[['con mia moglie','с женой'],['il caffè con latte','кофе с молоком'],['con gli amici','с друзьями']]],
+ ['Чем, на чём',[["con l'autobus",'на автобусе'],['con le mani','руками'],['con la chiave','ключом']]],
+ ['Как (образ действия)',[['con calma','спокойно'],['con piacere','с удовольствием'],['con attenzione','внимательно']]],
+ ['При каких обстоятельствах',[['con questo freddo','в такой холод'],['con il tempo','со временем']]]]},
+{p:'su',lead:'на · о чём · из (скольких)',items:[
+ ['На поверхности',[['su una sedia','на стуле'],['su questo tavolo','на этом столе'],['sul tavolo','на столе (со слиянием)']]],
+ ['В интернете, в приложении',[['su internet','в интернете'],['su WhatsApp','в вотсапе'],['su YouTube','на ютубе']]],
+ ['О чём (книга, статья)',[['un libro su Venezia','книга о Венеции'],['un articolo su questo tema','статья на эту тему']]],
+ ['Глаголы с su',[['salire su un treno','сесть в поезд'],['contare su di te','рассчитывать на тебя']]],
+ ['Из скольких',[['otto su dieci','восемь из десяти'],['uno su tre','один из трёх']]]]},
+{p:'per',lead:'для · чтобы · из-за · через (место)',items:[
+ ['Для, чтобы',[['per lavoro','по работе, для работы'],['per imparare','чтобы научиться'],['per te','для тебя']]],
+ ['Направление',[['partire per Roma','уехать в Рим'],['il treno per Milano','поезд на Милан']]],
+ ['Как долго (период закончился)',[['ho lavorato lì per tre anni','я работал там три года']]],
+ ['Через какое место',[['passare per Firenze','проехать через Флоренцию']]],
+ ['Из-за',[['per la pioggia','из-за дождя'],['per il traffico','из-за пробок']]],
+ ['Устойчивое',[['grazie per il regalo','спасибо за подарок'],['per me','по-моему; мне (в заказе)'],['per telefono','по телефону']]]]}];
+
+const FACTS=[
+['TRA и FRA — одно слово, и выбор чисто на слух','Значение одинаковое. Итальянец избегает двух одинаковых звуков подряд: <b>fra tre giorni</b> (не «tra tre»), <b>tra fratelli</b> (не «fra fratelli»). Это правило эвфонии — им можно пользоваться сознательно и сразу звучать естественнее. Попробуй режим «tra или fra?» в тренажёре.',[['fra tre giorni','через три дня'],['tra fratelli','между братьями'],['tra Francia e Italia','между Францией и Италией']]],
+['Один «час» — четыре разных предлога','Смысл меняется целиком, слово остаётся то же: <b>per un\'ora</b> — длилось час; <b>tra un\'ora</b> — начнётся через час; <b>in un\'ora</b> — уложился за час; <b>da un\'ora</b> — уже час идёт.',[["Ho studiato per un'ora",'я занимался час'],["Arrivo tra un'ora",'приеду через час'],["L'ho fatto in un'ora",'я сделал это за час'],["Ti aspetto da un'ora",'жду тебя уже час']]],
+['После предлога — ударное местоимение','Не <i>mi, ti</i>, а <b>me, te, lui, lei, noi, voi, loro</b>: <i>con me, per te, tra me e te</i>. А <b>su</b> перед местоимением требует ещё и <b>di</b>: <i>contare su di me</i>.',[['Vieni con me','пойдём со мной'],['È per te','это для тебя'],['Conto su di te','рассчитываю на тебя']]],
+['SU = «из» в пропорциях','Там, где по-русски «восемь из десяти», по-итальянски <b>su</b>, а не «di».',[['otto su dieci','восемь из десяти'],['nove volte su dieci','девять раз из десяти'],['uno studente su tre','каждый третий студент']]],
+['SU или SOPRA','<b>su</b> — лежит <i>на</i> поверхности, с касанием. <b>sopra</b> — <i>над</i>, выше, часто без касания.',[['Il libro è su / sul tavolo','книга на столе'],["L'aereo vola sopra la città",'самолёт летит над городом']]],
+['Связь — всегда PER, а не CON','«По телефону», «по почте» — это <b>per</b>: канал, а не инструмент в руке.',[['per telefono','по телефону'],['per email','по электронной почте'],['per caso','случайно']]],
+['STO PER + инфинитив = «вот-вот»','Самый быстрый способ сказать «я уже выхожу», «сейчас начнётся». Конструкция держится на предлоге <b>per</b>.',[['Sto per uscire','я как раз выхожу'],['Il film sta per cominciare','фильм вот-вот начнётся']]],
+['Сливается только SU (и иногда CON)','<b>su</b> + артикль обязательно: <i>sul, sullo, sulla, sui, sugli, sulle</i>. У <b>con</b> слияние необязательное и разговорное: <i>col, coi</i>. <b>per, tra, fra</b> не сливаются никогда.',[['sul tavolo','на столе'],['col treno = con il treno','на поезде']]],
+['PASSARE PER или PASSARE DA','<b>per</b> — проехать через место по пути. <b>da</b> — заглянуть к кому-то или зайти куда-то по делу.',[['Passo per Firenze','проезжаю через Флоренцию'],['Passo da Marco','заскочу к Марко'],['Passo dal panettiere','зайду в булочную']]],
+['CON вводит обстоятельства — целое придаточное в двух словах','<i>Con questo freddo…</i> = «раз такой холод…». Так итальянцы экономят целое «потому что».',[['Con questo freddo non esco','в такой холод я не выйду'],['Con il tempo capirai','со временем поймёшь'],["Con un po' di pazienza ce la fai",'чуть терпения — и справишься']]],
+['PER — это ещё и цена','«За двадцать евро» — <b>per venti euro</b>. Предлог обмена: отдал одно, получил другое.',[["L'ho comprato per venti euro",'я купил это за двадцать евро'],['Te la vendo per cento','продам тебе за сто']]],
+['CONTARE SU DI TE или CONTARE DI FARE','<b>contare su</b> + человек — «рассчитывать на кого-то». <b>contare di</b> + инфинитив — «рассчитывать что-то сделать». Разные предлоги — разные смыслы.',[['Conto su di te','рассчитываю на тебя'],['Conto di finire domani','рассчитываю закончить завтра']]],
+['TRA/FRA — только вперёд','«Через два дня» — <i>tra due giorni</i>. «Два дня назад» — <i>due giorni <b>fa</b></i>, без предлога вообще.',[['tra due giorni','через два дня'],['due giorni fa','два дня назад']]]];
+
+const REV=[
+{ru:'через',note:'Самое коварное русское слово: три разных итальянских предлога.',rows:[['tra','tra due giorni','через два дня — о времени, только о будущем'],['per','passare per Firenze','через Флоренцию — через место, по пути'],['per','entrare per la porta principale','через главный вход']]},
+{ru:'на',rows:[['su','su una sedia','на стуле — поверхность'],['su','su internet','в интернете, «на ютубе»'],['con',"con l'autobus",'на автобусе — конкретный транспорт'],['per','partire per Milano','на Милан — поезд, направление']]},
+{ru:'за',rows:[['per','per venti euro','за двадцать евро — цена'],['per','grazie per il regalo','спасибо за подарок']]},
+{ru:'с',rows:[['con','con mia moglie','с женой'],['con','il caffè con latte','кофе с молоком'],['con','con calma','с удовольствием, спокойно — образ действия']]},
+{ru:'по',rows:[['per','per telefono','по телефону'],['per','per me','по-моему'],['su','su internet','по интернету, в интернете'],['con','con le mani','руками, по-ручному']]},
+{ru:'для / чтобы',rows:[['per','per lavoro','для работы, по работе'],['per','per imparare','чтобы научиться'],['per','per te','для тебя']]},
+{ru:'из-за',rows:[['per','per la pioggia','из-за дождя'],['per','per il traffico','из-за пробок']]},
+{ru:'о / про',rows:[['su','un libro su Venezia','книга о Венеции — тексты и материалы'],['su','un articolo su questo tema','статья об этом']]},
+{ru:'между / среди',rows:[['tra','tra Gdansk e Varsavia','между Гданьском и Варшавой'],['tra','tra i miei colleghi','среди моих коллег'],['tra','tra di noi','между нами']]},
+{ru:'из (скольких)',rows:[['su','otto su dieci','восемь из десяти'],['su','nove volte su dieci','девять раз из десяти']]},
+{ru:'как (каким образом)',rows:[['con','con calma','спокойно'],['con','con piacere','с удовольствием'],['con','con attenzione','внимательно']]},
+{ru:'вот-вот',rows:[['per','sto per uscire','я как раз выхожу'],['per','sta per cominciare','вот-вот начнётся']]},
+{ru:'рассчитывать на',rows:[['su','contare su di te','рассчитывать на тебя'],['su','salire su un treno','сесть в поезд']]}];
+
+const S=[
+['tra-between','Il treno {tra} Gdansk e Varsavia parte alle otto.','Поезд между Гданьском и Варшавой отходит в восемь.'],
+['tra-between','La banca è {tra} la farmacia e il bar.','Банк между аптекой и баром.'],
+['tra-between','Che differenza c’è {tra} questi due vini?','Какая разница между этими двумя винами?'],
+['tra-between','Questo resta {tra} noi.','Это останется между нами.'],
+['tra-between','{Tra} me e te non ci sono segreti.','Между мной и тобой нет секретов.'],
+['tra-between','C’è un bel rapporto {tra} i due fratelli.','Между двумя братьями хорошие отношения.'],
+['tra-between','La frontiera {tra} Italia e Svizzera è vicina.','Граница между Италией и Швейцарией близко.'],
+['tra-among','{Tra} i miei colleghi solo Marco parla russo.','Среди моих коллег только Марко говорит по-русски.'],
+['tra-among','Sei il migliore {tra} tutti.','Ты лучший среди всех.'],
+['tra-among','{Tra} i regali ho trovato anche un libro.','Среди подарков я нашёл и книгу.'],
+['tra-among','Non trovo il mio nome {tra} i partecipanti.','Не нахожу своего имени среди участников.'],
+['tra-among','{Tra} amici non si contano i soldi.','Среди друзей деньги не считают.'],
+['tra-among','C’è molta confusione {tra} i due concetti.','Между этими двумя понятиями много путаницы.'],
+['tra-future','Il treno parte {tra} dieci minuti.','Поезд отходит через десять минут.'],
+['tra-future','Ci vediamo {fra} un’ora.','Увидимся через час.'],
+['tra-future','{Tra} due giorni comincio il nuovo lavoro.','Через два дня я начинаю новую работу.'],
+['tra-future','Finisco {tra} poco.','Я скоро закончу.'],
+['tra-future','{Tra} un mese saremo in Italia.','Через месяц мы будем в Италии.'],
+['tra-future','Ti chiamo {tra} cinque minuti.','Позвоню тебе через пять минут.'],
+['tra-future','{Fra} tre giorni parto per Roma.','Через три дня я уезжаю в Рим.'],
+['tra-pron','{Tra} di noi non ci sono problemi.','Между нами нет проблем.'],
+['tra-pron','Ne hanno parlato {tra} di loro.','Они поговорили об этом между собой.'],
+['con-who','Vado al cinema {con} mia moglie.','Иду в кино с женой.'],
+['con-who','Parlo {con} il direttore domani.','Завтра говорю с директором.'],
+['con-who','Esco {con} gli amici stasera.','Сегодня вечером иду гулять с друзьями.'],
+['con-who','Vivo ancora {con} i miei genitori.','Я ещё живу с родителями.'],
+['con-who','Prendo un caffè {con} latte.','Беру кофе с молоком.'],
+['con-who','Una pizza {con} funghi, per favore.','Пиццу с грибами, пожалуйста.'],
+['con-who','Il bambino gioca {con} il cane.','Ребёнок играет с собакой.'],
+['con-means','Vado al lavoro {con} l’autobus.','Езжу на работу на автобусе.'],
+['con-means','Ho aperto la porta {con} la chiave.','Я открыл дверь ключом.'],
+['con-means','In Italia la pizza si mangia anche {con} le mani.','В Италии пиццу едят и руками.'],
+['con-means','Scrivo sempre {con} la penna blu.','Я всегда пишу синей ручкой.'],
+['con-means','Siamo arrivati {con} il treno delle otto.','Мы приехали восьмичасовым поездом.'],
+['con-means','Ha pagato {con} la carta.','Он заплатил картой.'],
+['con-how','Parla {con} calma, per favore.','Говори спокойно, пожалуйста.'],
+['con-how','Lo faccio {con} piacere.','Делаю это с удовольствием.'],
+['con-how','Guida {con} attenzione.','Веди машину внимательно.'],
+['con-how','Mi ha accolto {con} un sorriso.','Он встретил меня с улыбкой.'],
+['con-how','Lavora sempre {con} entusiasmo.','Он всегда работает с энтузиазмом.'],
+['con-circ','{Con} questo freddo non esco.','В такой холод я не выйду.'],
+['con-circ','{Con} il tempo imparerai.','Со временем ты научишься.'],
+['con-circ','{Con} questa pioggia è meglio restare a casa.','В такой дождь лучше остаться дома.'],
+['con-circ','{Con} tanto lavoro non ho tempo per niente.','При такой работе у меня ни на что нет времени.'],
+['con-circ','{Con} un po’ di pazienza ce la fai.','Чуть терпения — и справишься.'],
+['su-surface','Il gatto dorme {su} una sedia.','Кот спит на стуле.'],
+['su-surface','Metti il libro {su} questo tavolo.','Положи книгу на этот стол.'],
+['su-surface','I bicchieri sono {su} un vassoio.','Бокалы на подносе.'],
+['su-surface','Ho lasciato le chiavi {su} un mobile.','Я оставил ключи на тумбочке.'],
+['su-surface','Firma {su} questa riga.','Подпишись на этой строке.'],
+['su-surface','C’è troppa roba {su} questa scrivania.','На этом письменном столе слишком много всего.'],
+['su-net','L’ho letto {su} internet.','Я прочитал это в интернете.'],
+['su-net','Scrivimi {su} WhatsApp.','Напиши мне в вотсап.'],
+['su-net','Ho visto il video {su} YouTube.','Я видел это видео на ютубе.'],
+['su-net','Ci siamo conosciuti {su} Instagram.','Мы познакомились в инстаграме.'],
+['su-net','Cerca la ricetta {su} Google.','Поищи рецепт в гугле.'],
+['su-about','Ho letto un libro {su} Venezia.','Я прочитал книгу о Венеции.'],
+['su-about','C’è un articolo {su} questo tema.','Есть статья на эту тему.'],
+['su-about','Abbiamo visto un documentario {su} Napoli.','Мы посмотрели документальный фильм о Неаполе.'],
+['su-about','Scrive una tesi {su} Dante.','Он пишет диплом о Данте.'],
+['su-about','Ho trovato un podcast {su} questo argomento.','Я нашёл подкаст на эту тему.'],
+['su-out','Otto persone {su} dieci sono d’accordo.','Восемь человек из десяти согласны.'],
+['su-out','Uno studente {su} tre lavora.','Каждый третий студент работает.'],
+['su-out','Nove volte {su} dieci funziona.','Девять раз из десяти это работает.'],
+['su-verb','Salgo {su} un treno affollato.','Сажусь в переполненный поезд.'],
+['su-verb','Puoi contare {su} di me.','Можешь на меня рассчитывать.'],
+['su-verb','Conto {su} di te, non dimenticare.','Рассчитываю на тебя, не забудь.'],
+['su-verb','Non salire {su} quella scala, è pericolosa.','Не лезь на эту лестницу, это опасно.'],
+['per-goal','Studio l’italiano {per} lavoro.','Я учу итальянский по работе.'],
+['per-goal','Leggo molto {per} imparare parole nuove.','Я много читаю, чтобы учить новые слова.'],
+['per-goal','Questo regalo è {per} te.','Этот подарок для тебя.'],
+['per-goal','Ho comprato il pane {per} la cena.','Я купил хлеб к ужину.'],
+['per-goal','Faccio di tutto {per} i miei figli.','Я делаю всё для своих детей.'],
+['per-goal','È troppo difficile {per} me.','Это слишком сложно для меня.'],
+['per-dir','Domani parto {per} Roma.','Завтра я уезжаю в Рим.'],
+['per-dir','Il treno {per} Milano è in ritardo.','Поезд на Милан опаздывает.'],
+['per-dir','Siamo partiti {per} la montagna di mattina.','Мы уехали в горы утром.'],
+['per-dir','È già partito {per} l’Italia.','Он уже уехал в Италию.'],
+['per-dur','Ho lavorato lì {per} tre anni.','Я работал там три года.'],
+['per-dur','Ho vissuto a Roma {per} due mesi.','Я прожил в Риме два месяца.'],
+['per-dur','Abbiamo aspettato {per} mezz’ora.','Мы прождали полчаса.'],
+['per-dur','Ha studiato il russo {per} cinque anni.','Он учил русский пять лет.'],
+['per-through','Passo {per} Firenze e poi vado a Siena.','Проезжаю через Флоренцию, а потом еду в Сиену.'],
+['per-through','Siamo passati {per} il centro.','Мы прошли через центр.'],
+['per-through','Siamo tornati {per} un’altra strada.','Мы вернулись другой дорогой.'],
+['per-cause','{Per} la pioggia abbiamo cancellato tutto.','Из-за дождя мы всё отменили.'],
+['per-cause','Non sono venuto {per} il lavoro.','Я не пришёл из-за работы.'],
+['per-cause','{Per} il traffico ho perso il treno.','Из-за пробок я опоздал на поезд.'],
+['per-cause','Piange {per} la gioia.','Он плачет от радости.'],
+['per-opinion','Grazie {per} il regalo!','Спасибо за подарок!'],
+['per-opinion','Grazie {per} tutto.','Спасибо за всё.'],
+['per-opinion','{Per} me questo film è noioso.','По-моему, этот фильм скучный.'],
+['per-opinion','{Per} me va bene così.','По-моему, так нормально.'],
+['per-opinion','Scusa {per} il ritardo.','Извини за опоздание.'],
+['per-means','Te lo dico {per} telefono.','Скажу тебе это по телефону.'],
+['per-means','Mandami i documenti {per} email.','Пришли мне документы по почте.'],
+['per-means','L’ho saputo {per} caso.','Я узнал это случайно.'],
+['per-price','L’ho comprato {per} venti euro.','Я купил это за двадцать евро.'],
+['per-price','Ho venduto la bici {per} cento euro.','Я продал велосипед за сто евро.'],
+['per-sto','Sto {per} uscire, ti richiamo.','Я как раз выхожу, перезвоню.'],
+['per-sto','Il film sta {per} cominciare.','Фильм вот-вот начнётся.'],
+['per-sto','Stavamo {per} partire quando è arrivato.','Мы уже уезжали, когда он приехал.']];
+
+const SND=[
+['tra-future','Parto {fra} tre giorni.','Уезжаю через три дня.'],
+['tra-among','Litigano spesso {tra} fratelli.','Они часто ссорятся между братьями.'],
+['tra-between','Il confine {tra} Francia e Italia è vicino.','Граница между Францией и Италией близко.'],
+['tra-future','Ci vediamo {fra} trenta minuti.','Увидимся через тридцать минут.'],
+['tra-between','Che differenza c’è {tra} frutta e verdura?','Какая разница между фруктами и овощами?'],
+['tra-future','Arrivo {fra} tre quarti d’ora.','Приеду через сорок пять минут.'],
+['tra-between','{Tra} fratello e sorella c’è un bel rapporto.','Между братом и сестрой хорошие отношения.'],
+['tra-future','Il treno parte {fra} tre minuti.','Поезд отходит через три минуты.'],
+['tra-between','Devo scegliere {tra} fragole e ciliegie.','Мне надо выбрать между клубникой и черешней.'],
+['tra-future','Ti rispondo {fra} trenta secondi.','Отвечу тебе через тридцать секунд.']];
+
+/* ══════ БАНК ПРЕДЛОЖЕНИЙ ══════ */
+const ORDER=CFG.order,SETS=CFG.sets,SETLBL=CFG.setLbl;
+function parseItem(r,i){const m=/\{([^}]+)\}/.exec(r[1]);return{i,tag:r[0],p:r[0].split('-')[0],txt:r[1],ru:r[2],ans:m[1].toLowerCase(),pre:r[1].slice(0,m.index),post:r[1].slice(m.index+m[0].length)};}
+const ITEMS=S.map(parseItem);
+const SNDITEMS=(typeof SND!=='undefined'?SND:[]).map(parseItem);
+const TAGLIST=Object.keys(TAGS).filter(t=>ITEMS.some(i=>i.tag===t));
+function lab(k){return PREPS[k]?PREPS[k].n:k.toUpperCase();}
+function W(it,k){return k===it.p?it.ans:k;}
+function cap(w,it){return it.pre===''?w.charAt(0).toUpperCase()+w.slice(1):w;}
+function blankHTML(it){return esc(it.pre)+'<span class="blank">___</span>'+esc(it.post);}
+function filledHTML(it,k,cls){const c=PREPS[it.p].c;return esc(it.pre)+`<b class="${cls||'hl'}" style="${cls==='bad'?'':'color:'+c}">${esc(cap(W(it,k),it))}</b>`+esc(it.post);}
+function plain(it,k){return it.pre+cap(W(it,k),it)+it.post;}
+function inSetOf(set,it){return SETS[set].indexOf(it.p)>=0;}
+function setChips(id,cur,fn){document.getElementById(id).innerHTML=Object.keys(SETLBL).map(k=>`<button class="fchip ${k===cur?'on':''}" onclick="${fn}('${k}')">${SETLBL[k]}</button>`).join('');}
+
+/* ══════ ХРАНИЛИЩЕ (статистика по правилам) ══════ */
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let stats=lsGet('pp_'+CFG.key,{});
+let smart=lsGet('pp_smart_'+CFG.key,true);
+function rec(tag,ok){const s=stats[tag]||[0,0];s[1]++;if(ok)s[0]++;stats[tag]=s;lsSet('pp_'+CFG.key,stats);}
+function acc(tag){const s=stats[tag];return s&&s[1]?s[0]/s[1]:null;}
+
+/* ══════ ОЗВУЧКА ══════ */
+let ttsKey='';try{ttsKey=localStorage.getItem('it_tts_key')||'';}catch(e){}
+let ttsVoice='it-IT-Neural2-A';try{ttsVoice=localStorage.getItem('it_tts_voice')||ttsVoice;}catch(e){}
+if(/Wavenet|Standard/i.test(ttsVoice)){ttsVoice='it-IT-Neural2-A';try{localStorage.setItem('it_tts_voice',ttsVoice);}catch(e){}}
+const cache={};let curAudio=null;
+async function gtts(t){if(cache[t])return cache[t];const body={input:{text:t},voice:{languageCode:'it-IT',name:ttsVoice},audioConfig:{audioEncoding:'MP3',speakingRate:0.96,pitch:0,effectsProfileId:['headphone-class-device']}};const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${ttsKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'err');}const d=await r.json();cache[t]=d.audioContent;return d.audioContent;}
+function bSpeak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.95;u.pitch=1.0;const vs=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));const v=vs.find(x=>/google|natural|neural|premium/i.test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+async function speak(t){t=(t||'').replace(/\s+\/\s+/g,', ').replace(/…/g,'');if(curAudio){curAudio.pause();curAudio=null;}try{if(ttsKey){const b=await gtts(t);const a=new Audio('data:audio/mp3;base64,'+b);curAudio=a;a.play();}else bSpeak(t);}catch(e){setStatus('❌ '+e.message,'err');bSpeak(t);}}
+function connectKey(){const k=document.getElementById('key').value.trim();if(!k){setStatus('Введи ключ','err');return;}setStatus('⏳...','');ttsKey=k;delete cache['ciao'];gtts('ciao').then(b=>{try{localStorage.setItem('it_tts_key',k);}catch(e){}markConn();setStatus('✅ Подключено','ok');new Audio('data:audio/mp3;base64,'+b).play();}).catch(e=>{ttsKey='';setStatus('❌ '+e.message,'err');});}
+function markConn(){document.getElementById('dot').classList.add('on');document.getElementById('clr').style.display='block';document.getElementById('hint').style.display='none';document.getElementById('key').style.display='none';document.querySelector('.btn-c').style.display='none';}
+function clearKey(){ttsKey='';try{localStorage.removeItem('it_tts_key');}catch(e){}location.reload();}
+function setStatus(m,t){const e=document.getElementById('st');e.textContent=m;e.className=t;}
+
+/* ══════ УТИЛИТЫ ══════ */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sp(t){return (t||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove('show'),1700);}
+function tab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.nav .nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(id==='train'&&!deckBuilt)resetT();if(id==='train')renderWeak();if(id==='test'&&!testBuilt)buildTest();}
+function exChip(e,p){return `<span class="ex" onclick="speak('${sp(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></span>`;}
+
+/* ══════ ПРАВИЛА ══════ */
+function renderRules(){
+  document.getElementById('rulesbody').innerHTML=RULES.map(r=>{
+    const P=PREPS[r.p];
+    return `<div class="pc" style="--pc:${P.c}"><div class="pc-head"><div class="pn">${P.n}</div><div class="pq">${esc(r.lead)}</div></div><div class="pc-body">`+(r.note?`<div class="note" style="margin-top:12px">${r.note}</div>`:'')+
+      r.items.map(it=>`<div class="rl"><h4>${esc(it[0])}</h4><div class="exs">`+it[1].map(e=>exChip(e)).join('')+`</div></div>`).join('')+
+      `</div></div>`;
+  }).join('');
+}
+
+/* ══════ НЕОЧЕВИДНОЕ (только если есть FACTS) ══════ */
+function renderFacts(){
+  const el=document.getElementById('factsbody');if(!el||typeof FACTS==='undefined')return;
+  el.innerHTML=FACTS.map((f,i)=>`<div class="card2c"><h3>${f[0]}</h3><div class="fact">${f[1]}</div>${f[2]?`<div class="exs" style="margin-top:9px">${f[2].map(e=>exChip(e)).join('')}</div>`:''}</div>`).join('');
+}
+
+/* ══════ С РУССКОГО (обратный словарь, если есть REV) ══════ */
+function renderRev(){
+  const el=document.getElementById('revlist');if(!el||typeof REV==='undefined')return;
+  const q=(document.getElementById('revq').value||'').toLowerCase().trim();
+  let html='';
+  REV.forEach(r=>{
+    const hit=!q||r.ru.toLowerCase().includes(q);
+    const rows=r.rows.filter(x=>hit||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q));
+    if(!rows.length)return;
+    html+=`<div class="rev"><div class="rev-h">«${esc(r.ru)}»</div>`+(r.note?`<div class="note" style="margin:6px 0">${r.note}</div>`:'')+rows.map(x=>`<div class="rev-r" onclick="speak('${sp(x[1])}')"><span class="pill" style="background:${PREPS[x[0]].c}">${lab(x[0])}</span><b>${esc(x[1])}</b><i>${esc(x[2])}</i></div>`).join('')+`</div>`;
+  });
+  el.innerHTML=html||'<div class="note">Ничего не найдено. Попробуй: через, на, за, с, по, для, из-за.</div>';
+}
+
+/* ══════ ПРИМЕРЫ ══════ */
+let exF='all';
+function renderEx(){
+  document.getElementById('exfilt').innerHTML=['all'].concat(ORDER).map(k=>`<button class="fchip ${k===exF?'on':''}" onclick="exF='${k}';renderEx()" ${k!=='all'?`style="${k===exF?'':'border-color:'+PREPS[k].c+';color:'+PREPS[k].c}"`:''}>${k==='all'?'Все':lab(k)}</button>`).join('');
+  const q=(document.getElementById('exsearch').value||'').toLowerCase().trim();
+  let html='',n=0;
+  ORDER.forEach(p=>{
+    if(exF!=='all'&&exF!==p)return;
+    let ph='';
+    TAGLIST.filter(t=>t.split('-')[0]===p).forEach(t=>{
+      const list=ITEMS.filter(it=>it.tag===t&&(!q||plain(it,it.p).toLowerCase().includes(q)||it.ru.toLowerCase().includes(q)));
+      if(!list.length)return;
+      n+=list.length;
+      ph+=`<div class="catlbl"><span class="pill" style="background:${PREPS[p].c}">${lab(p)}</span>${esc(TAGS[t].name)} <span class="cnt">${list.length}</span></div><div class="note" style="margin-bottom:8px">${TAGS[t].rule}</div>`;
+      list.forEach(it=>{ph+=`<div class="idiom" onclick="speak('${sp(plain(it,it.p))}')"><div class="body"><div class="ph" style="font-weight:600;font-size:.98rem;color:var(--txt)">${filledHTML(it,it.p)}</div><div class="ru">${esc(it.ru)}</div></div><button class="spk">🔊</button></div>`;});
+    });
+    html+=ph;
+  });
+  document.getElementById('exlist').innerHTML=html||'<div class="note">Ничего не найдено.</div>';
+  document.getElementById('excnt').textContent='('+n+')';
+}
+
+/* ══════ ТРЕНАЖЁР ══════ */
+let tm='fill',curSet='all',deck=[],cur=null,okN=0,totN=0,streak=0,locked=false,deckBuilt=false,roundSize=0,advT=null,focusTag=null;
+function copies(tag){const s=stats[tag];if(!s||s[1]<2)return 1;const a=s[0]/s[1];return a<.5?3:(a<.75?2:1);}
+function noAdj(d){for(let i=1;i<d.length;i++){if(d[i]===d[i-1]){const j=(i+1)%d.length;const t=d[i];d[i]=d[j];d[j]=t;}}return d;}
+function poolT(){if(tm==='sound')return SNDITEMS.slice();let p=ITEMS.filter(it=>inSetOf(curSet,it));if(focusTag)p=p.filter(it=>it.tag===focusTag);return p;}
+function buildDeck(){
+  const p=poolT();let d;
+  if(smart&&tm!=='sound'&&!focusTag){d=[];p.forEach(it=>{for(let c=copies(it.tag);c>0;c--)d.push(it);});d=noAdj(shuffle(d));}
+  else d=shuffle(p);
+  deck=d;roundSize=d.length;deckBuilt=true;
+}
+function updProg(){document.getElementById('ok').textContent=okN;document.getElementById('tot').textContent=totN;document.getElementById('fill').style.width=(roundSize?Math.min(100,totN/roundSize*100):0)+'%';document.getElementById('streak').textContent=streak>=3?'🔥 '+streak:'';}
+function setTM(m,b){tm=m;document.querySelectorAll('#trmodes .nb').forEach(x=>x.classList.remove('on'));b.classList.add('on');resetT();}
+function setSetT(k){curSet=k;resetT();}
+function setFocus(t){focusTag=t;resetT();}
+function toggleSmart(){smart=!smart;lsSet('pp_smart_'+CFG.key,smart);resetT();}
+function resetStats(){stats={};lsSet('pp_'+CFG.key,stats);resetT();toast('Статистика сброшена');}
+function resetT(){clearTimeout(advT);okN=0;totN=0;streak=0;setChips('trset',curSet,'setSetT');document.getElementById('trset').style.display=tm==='sound'?'none':'';buildDeck();updProg();renderWeak();nextT();}
+function renderWeak(){
+  const el=document.getElementById('weak');if(!el)return;
+  const weak=TAGLIST.map(t=>({t,a:acc(t),n:(stats[t]||[0,0])[1]})).filter(x=>x.n>=3&&x.a<.8).sort((a,b)=>a.a-b.a).slice(0,4);
+  let h=`<div class="weak"><div class="weak-h"><span>🎯 Слабые места</span><span><button class="fchip ${smart?'on':''}" onclick="toggleSmart()">умная колода: ${smart?'вкл':'выкл'}</button> <button class="fchip" onclick="resetStats()">🗑</button></span></div>`;
+  if(focusTag)h+=`<div class="filterbar"><button class="fchip on" onclick="setFocus(null)">✕ только: ${esc(TAGS[focusTag].name)}</button></div>`;
+  else if(weak.length)h+=`<div class="filterbar">`+weak.map(x=>`<button class="fchip" onclick="setFocus('${x.t}')">${esc(TAGS[x.t].name)} · ${Math.round(x.a*100)}%</button>`).join('')+`</div>`;
+  else h+=`<div class="weak-n">Пока мало данных. Ответь хотя бы на 3 вопроса по каждому правилу, и здесь появятся слабые места.${smart?' Колода сама будет чаще давать то, в чём ты ошибаешься.':''}</div>`;
+  el.innerHTML=h+'</div>';
+}
+function nextT(){clearTimeout(advT);if(!deckBuilt)buildDeck();if(!deck.length){showEnd();return;}cur=deck.pop();locked=false;renderCard();}
+function showEnd(){const pct=totN?Math.round(okN/totN*100):0;document.getElementById('card').innerHTML=`<div class="sumcard"><div class="big">${okN} / ${totN}</div><div style="color:var(--muted);margin:6px 0 12px">Раунд закончен · ${pct}% верно</div><button class="bigbtn" onclick="resetT()">↺ Ещё раунд</button></div>`;renderWeak();}
+function whyOpts(it){
+  const same=TAGLIST.filter(t=>t!==it.tag&&t.split('-')[0]===it.p);
+  const other=TAGLIST.filter(t=>t.split('-')[0]!==it.p);
+  return shuffle([it.tag].concat(shuffle(same).slice(0,2),shuffle(other).slice(0,1)));
+}
+function renderCard(){
+  const it=cur,card=document.getElementById('card');
+  let cue='',body='',opts=[],label='',cls='opt p';
+  if(tm==='fill'){label='вставь предлог';body=blankHTML(it);opts=SETS[curSet];}
+  else if(tm==='ru'){label='по переводу';cue=esc(it.ru);body=blankHTML(it);opts=SETS[curSet];}
+  else if(tm==='audio'){label='на слух';cue='Послушай предложение и выбери предлог';body=blankHTML(it);opts=SETS[curSet];setTimeout(()=>speak(plain(it,it.p)),120);}
+  else if(tm==='err'){label='найди ошибку';cue='В предложении ошибка. Какой предлог правильный?';const o=SETS.all.filter(x=>x!==it.p);const wrong=o[Math.floor(Math.random()*o.length)];body=filledHTML(it,wrong,'bad');opts=SETS.all.filter(x=>x!==wrong);}
+  else if(tm==='sound'){label='tra или fra?';cue='Оба слова верны, но на слух лучше одно. Какое?';body=blankHTML(it);opts=['tra','fra'];}
+  else{label='почему?';cue='Почему здесь именно этот предлог?';body=filledHTML(it,it.p);opts=whyOpts(it);cls='opt long';}
+  const btns=opts.map(k=>`<button class="${cls}" data-k="${k}" onclick="ansT('${k}')">${tm==='why'?esc(TAGS[k].name):(tm==='sound'?k.toUpperCase():lab(k))}</button>`).join('');
+  card.innerHTML=`<span class="tag">${label}</span>${cue?`<div class="cue">${cue}</div>`:''}<div class="big-q sm">${body}</div>${tm==='audio'?`<div style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="speak('${sp(plain(it,it.p))}')">🔊 ещё раз</button></div>`:''}<div class="${tm==='why'?'opts':'optrow'}">${btns}</div><div id="fb"></div>`;
+}
+function sndRule(it){const nx=(it.post.trim().split(/\s+/)[0]||'').toLowerCase();const o=it.ans==='tra'?'fra':'tra';return `<b>tra</b> и <b>fra</b> значат одно и то же — выбор только на слух. Здесь лучше <b>${it.ans}</b>: в «${o} ${nx}» два похожих слога подряд, а «${it.ans} ${nx}» звучит чище.`;}
+function ansT(k){
+  if(locked)return;locked=true;
+  const it=cur,key=tm==='why'?it.tag:(tm==='sound'?it.ans:it.p),ok=k===key;
+  totN++;if(ok){okN++;streak++;}else streak=0;
+  if(tm!=='sound')rec(it.tag,ok);
+  updProg();
+  document.querySelectorAll('#card [data-k]').forEach(b=>{if(b.dataset.k===key)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
+  const T=TAGS[it.tag];
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><div class="fh">${ok?'✓ Верно':'✗ Не совсем'} — ${esc(tm==='why'?T.name:(tm==='sound'?it.ans.toUpperCase():lab(it.p)))}</div><div class="fs">${filledHTML(it,it.p)}</div><div class="fru">${esc(it.ru)}</div><div class="frule">${tm==='sound'?sndRule(it):T.rule}</div></div><div style="text-align:center"><button class="bigbtn" onclick="nextT()">Дальше →</button></div>`;
+  if(tm!=='audio')speak(plain(it,it.p));
+  if(ok)advT=setTimeout(()=>{if(cur===it)nextT();},2600);
+  if(tm!=='sound')renderWeakSoft();
+}
+function renderWeakSoft(){/* обновляем панель только когда раунд закончится, чтобы не прыгал интерфейс */}
+
+/* ══════ ТЕСТ ══════ */
+let tSet='all',tCnt=10,TQ=[],tDone={},tOk=0,testBuilt=false;
+function setTSet(k){tSet=k;buildTest();}
+function setTCnt(k){tCnt=k;buildTest();}
+function buildTest(){
+  testBuilt=true;tDone={};tOk=0;
+  setChips('tset',tSet,'setTSet');
+  document.getElementById('tcnt').innerHTML=[10,20,40,'all'].map(c=>`<button class="fchip ${c===tCnt?'on':''}" onclick="setTCnt(${typeof c==='number'?c:"'all'"})">${c==='all'?'Все':c+' вопросов'}</button>`).join('');
+  const pool=shuffle(ITEMS.filter(it=>inSetOf(tSet,it)));
+  TQ=tCnt==='all'?pool:pool.slice(0,tCnt);
+  document.getElementById('ttot').textContent=TQ.length;
+  document.getElementById('testbody').innerHTML=TQ.map((it,i)=>`<div class="q" id="q${i}"><div class="qt"><span class="qn">${i+1}.</span>${blankHTML(it)}</div><div class="qru">${esc(it.ru)}</div><div class="qopts">${SETS[tSet].map(k=>`<button class="qo" data-k="${k}" onclick="tAns(${i},'${k}')">${lab(k)}</button>`).join('')}</div><div class="qexp" id="e${i}"></div></div>`).join('');
+  document.getElementById('tsum').innerHTML='';
+  tProg();
+}
+function tProg(){document.getElementById('tok').textContent=tOk;document.getElementById('tfill').style.width=(TQ.length?tOk/TQ.length*100:0)+'%';}
+function tAns(i,k){
+  if(tDone[i]!==undefined)return;
+  const it=TQ[i],ok=k===it.p;tDone[i]=ok;if(ok)tOk++;rec(it.tag,ok);
+  const box=document.getElementById('q'+i);box.classList.toggle('ok',ok);
+  box.querySelectorAll('.qo').forEach(b=>{if(b.dataset.k===it.p)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
+  const e=document.getElementById('e'+i);e.className='qexp '+(ok?'ok':'no');
+  e.innerHTML=`<b class="k">${ok?'✓':'✗'} ${filledHTML(it,it.p)}</b><br>${TAGS[it.tag].rule}`;
+  speak(plain(it,it.p));
+  tProg();
+  if(Object.keys(tDone).length===TQ.length)tFinish();
+}
+function tFinish(){
+  const pct=Math.round(tOk/TQ.length*100);
+  const bad=TQ.map((it,i)=>({it,i})).filter(x=>!tDone[x.i]);
+  document.getElementById('tsum').innerHTML=`<div class="card2c sumcard"><div class="big">${tOk} / ${TQ.length}</div><div style="color:var(--muted)">${pct}% верно${pct===100?' · 🎉 без ошибок':''}</div>${bad.length?`<div class="ml"><b style="color:var(--oro)">Над чем поработать:</b>`+bad.map(x=>`<div><span class="pill" style="background:${PREPS[x.it.p].c}">${lab(x.it.p)}</span>${filledHTML(x.it,x.it.p)}<br><span style="color:var(--muted)">${esc(TAGS[x.it.tag].name)}</span></div>`).join('')+`</div>`:''}</div>`;
+  document.getElementById('tsum').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ══════ СТАРТ ══════ */
+renderRules();renderFacts();renderRev();renderEx();setChips('trset',curSet,'setSetT');
+if(ttsKey)markConn();
+</script>
+</body>
+</html>

@@ -139,6 +139,18 @@ ol.steps b{color:var(--oro2)}
 .ml div{border-top:1px solid var(--line);padding:6px 0}
 .pill{display:inline-block;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 8px;color:#1a1206;margin-right:6px;vertical-align:middle}
 .cnt{color:var(--muted);font-weight:400;font-size:.8rem}
+.weak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.weak-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.84rem;color:var(--oro);margin-bottom:6px}
+.weak .filterbar{margin:6px 0 0}
+.weak-n{font-size:.78rem;color:var(--muted)}
+.fact{font-size:.9rem;line-height:1.65}
+.fact b{color:var(--oro2)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:10px}
+.rev-h{font-family:'Fraunces',serif;font-size:1.15rem;color:var(--oro2);font-weight:700}
+.rev-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:7px 0;cursor:pointer;font-size:.92rem}
+.rev-r:first-of-type{border-top:none}
+.rev-r b{font-family:'Fraunces',serif}
+.rev-r i{color:var(--muted);font-style:normal;font-size:.82rem;flex:1;min-width:120px}
 </style>
 </head>
 <body>
@@ -226,6 +238,7 @@ ol.steps b{color:var(--oro2)}
       <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('err',this)">🔎 найди ошибку</button>
       <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('why',this)">🧠 почему?</button>
     </div>
+    <div id="weak"></div>
     <div class="filterbar" id="trset" style="justify-content:center"></div>
     <div class="prog"><span class="n">Верно: <b id="ok">0</b> / <span id="tot">0</span></span><div class="bar"><i id="fill"></i></div><span class="n" id="streak"></span></div>
     <div class="card" id="card"></div>
@@ -245,6 +258,7 @@ ol.steps b{color:var(--oro2)}
 </div>
 <div class="toast" id="toast"></div>
 <script>
+const CFG={key:'dida',order:['a','in','di','da'],sets:{all:['a','in','di','da'],ain:['a','in'],dida:['di','da']},setLbl:{all:'Все четыре',ain:'A / IN',dida:'DI / DA'}};
 /* ══════ ПРЕДЛОГИ И ПРАВИЛА ══════ */
 const PREPS={a:{n:'A',c:'#4f8a86',q:'где? куда? · кому?'},in:{n:'IN',c:'#6ba368',q:'где? куда? (внутрь)'},di:{n:'DI',c:'#d9a441',q:'кого? чего? о чём?'},da:{n:'DA',c:'#c96f4a',q:'к кому? откуда? с каких пор?'}};
 
@@ -489,28 +503,39 @@ const S=[
 ];
 
 /* ══════ БАНК ПРЕДЛОЖЕНИЙ ══════ */
-const ITEMS=S.map((r,i)=>{const m=/\{([^}]+)\}/.exec(r[1]);return{i,tag:r[0],p:r[0].split('-')[0],txt:r[1],ru:r[2],ans:m[1].toLowerCase(),pre:r[1].slice(0,m.index),post:r[1].slice(m.index+m[0].length)};});
-const ORDER=['a','in','di','da'];
-const FAM={all:['a','in','di','da'],ain:['a','in'],dida:['di','da']};
-const SETLBL={all:'Все четыре',ain:'A / IN',dida:'DI / DA'};
+const ORDER=CFG.order,SETS=CFG.sets,SETLBL=CFG.setLbl;
+function parseItem(r,i){const m=/\{([^}]+)\}/.exec(r[1]);return{i,tag:r[0],p:r[0].split('-')[0],txt:r[1],ru:r[2],ans:m[1].toLowerCase(),pre:r[1].slice(0,m.index),post:r[1].slice(m.index+m[0].length)};}
+const ITEMS=S.map(parseItem);
+const SNDITEMS=(typeof SND!=='undefined'?SND:[]).map(parseItem);
+const TAGLIST=Object.keys(TAGS).filter(t=>ITEMS.some(i=>i.tag===t));
+function lab(k){return PREPS[k]?PREPS[k].n:k.toUpperCase();}
+function W(it,k){return k===it.p?it.ans:k;}
 function cap(w,it){return it.pre===''?w.charAt(0).toUpperCase()+w.slice(1):w;}
 function blankHTML(it){return esc(it.pre)+'<span class="blank">___</span>'+esc(it.post);}
-function filledHTML(it,prep,cls){const c=PREPS[prep].c;return esc(it.pre)+`<b class="${cls||'hl'}" style="${cls==='bad'?'':'color:'+c}">${esc(cap(prep,it))}</b>`+esc(it.post);}
-function plain(it,prep){return it.pre+cap(prep,it)+it.post;}
-function inSetOf(set,it){return set==='all'||(set==='ain'&&(it.p==='a'||it.p==='in'))||(set==='dida'&&(it.p==='di'||it.p==='da'));}
+function filledHTML(it,k,cls){const c=PREPS[it.p].c;return esc(it.pre)+`<b class="${cls||'hl'}" style="${cls==='bad'?'':'color:'+c}">${esc(cap(W(it,k),it))}</b>`+esc(it.post);}
+function plain(it,k){return it.pre+cap(W(it,k),it)+it.post;}
+function inSetOf(set,it){return SETS[set].indexOf(it.p)>=0;}
 function setChips(id,cur,fn){document.getElementById(id).innerHTML=Object.keys(SETLBL).map(k=>`<button class="fchip ${k===cur?'on':''}" onclick="${fn}('${k}')">${SETLBL[k]}</button>`).join('');}
 
+/* ══════ ХРАНИЛИЩЕ (статистика по правилам) ══════ */
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let stats=lsGet('pp_'+CFG.key,{});
+let smart=lsGet('pp_smart_'+CFG.key,true);
+function rec(tag,ok){const s=stats[tag]||[0,0];s[1]++;if(ok)s[0]++;stats[tag]=s;lsSet('pp_'+CFG.key,stats);}
+function acc(tag){const s=stats[tag];return s&&s[1]?s[0]/s[1]:null;}
+
 /* ══════ ОЗВУЧКА ══════ */
-let ttsKey=localStorage.getItem('it_tts_key')||'';
-let ttsVoice=localStorage.getItem('it_tts_voice')||'it-IT-Neural2-A';
-if(/Wavenet|Standard/i.test(ttsVoice)){ttsVoice='it-IT-Neural2-A';localStorage.setItem('it_tts_voice',ttsVoice);}
+let ttsKey='';try{ttsKey=localStorage.getItem('it_tts_key')||'';}catch(e){}
+let ttsVoice='it-IT-Neural2-A';try{ttsVoice=localStorage.getItem('it_tts_voice')||ttsVoice;}catch(e){}
+if(/Wavenet|Standard/i.test(ttsVoice)){ttsVoice='it-IT-Neural2-A';try{localStorage.setItem('it_tts_voice',ttsVoice);}catch(e){}}
 const cache={};let curAudio=null;
 async function gtts(t){if(cache[t])return cache[t];const body={input:{text:t},voice:{languageCode:'it-IT',name:ttsVoice},audioConfig:{audioEncoding:'MP3',speakingRate:0.96,pitch:0,effectsProfileId:['headphone-class-device']}};const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${ttsKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'err');}const d=await r.json();cache[t]=d.audioContent;return d.audioContent;}
 function bSpeak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.95;u.pitch=1.0;const vs=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));const v=vs.find(x=>/google|natural|neural|premium/i.test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 async function speak(t){t=(t||'').replace(/\s+\/\s+/g,', ').replace(/…/g,'');if(curAudio){curAudio.pause();curAudio=null;}try{if(ttsKey){const b=await gtts(t);const a=new Audio('data:audio/mp3;base64,'+b);curAudio=a;a.play();}else bSpeak(t);}catch(e){setStatus('❌ '+e.message,'err');bSpeak(t);}}
-function connectKey(){const k=document.getElementById('key').value.trim();if(!k){setStatus('Введи ключ','err');return;}setStatus('⏳...','');ttsKey=k;delete cache['ciao'];gtts('ciao').then(b=>{localStorage.setItem('it_tts_key',k);markConn();setStatus('✅ Подключено','ok');new Audio('data:audio/mp3;base64,'+b).play();}).catch(e=>{ttsKey='';setStatus('❌ '+e.message,'err');});}
+function connectKey(){const k=document.getElementById('key').value.trim();if(!k){setStatus('Введи ключ','err');return;}setStatus('⏳...','');ttsKey=k;delete cache['ciao'];gtts('ciao').then(b=>{try{localStorage.setItem('it_tts_key',k);}catch(e){}markConn();setStatus('✅ Подключено','ok');new Audio('data:audio/mp3;base64,'+b).play();}).catch(e=>{ttsKey='';setStatus('❌ '+e.message,'err');});}
 function markConn(){document.getElementById('dot').classList.add('on');document.getElementById('clr').style.display='block';document.getElementById('hint').style.display='none';document.getElementById('key').style.display='none';document.querySelector('.btn-c').style.display='none';}
-function clearKey(){ttsKey='';localStorage.removeItem('it_tts_key');location.reload();}
+function clearKey(){ttsKey='';try{localStorage.removeItem('it_tts_key');}catch(e){}location.reload();}
 function setStatus(m,t){const e=document.getElementById('st');e.textContent=m;e.className=t;}
 
 /* ══════ УТИЛИТЫ ══════ */
@@ -518,34 +543,54 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function esc(s){return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function sp(t){return (t||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove('show'),1700);}
-function tab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.nav .nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(id==='train'&&!deckBuilt)resetT();if(id==='test'&&!testBuilt)buildTest();}
+function tab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.nav .nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(id==='train'&&!deckBuilt)resetT();if(id==='train')renderWeak();if(id==='test'&&!testBuilt)buildTest();}
+function exChip(e,p){return `<span class="ex" onclick="speak('${sp(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></span>`;}
 
 /* ══════ ПРАВИЛА ══════ */
 function renderRules(){
   document.getElementById('rulesbody').innerHTML=RULES.map(r=>{
     const P=PREPS[r.p];
-    return `<div class="pc" style="--pc:${P.c}"><div class="pc-head"><div class="pn">${P.n}</div><div class="pq">${esc(r.lead)}</div></div><div class="pc-body">`+
-      r.items.map(it=>`<div class="rl"><h4>${esc(it[0])}</h4><div class="exs">`+it[1].map(e=>`<span class="ex" onclick="speak('${sp(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></span>`).join('')+`</div></div>`).join('')+
+    return `<div class="pc" style="--pc:${P.c}"><div class="pc-head"><div class="pn">${P.n}</div><div class="pq">${esc(r.lead)}</div></div><div class="pc-body">`+(r.note?`<div class="note" style="margin-top:12px">${r.note}</div>`:'')+
+      r.items.map(it=>`<div class="rl"><h4>${esc(it[0])}</h4><div class="exs">`+it[1].map(e=>exChip(e)).join('')+`</div></div>`).join('')+
       `</div></div>`;
   }).join('');
+}
+
+/* ══════ НЕОЧЕВИДНОЕ (только если есть FACTS) ══════ */
+function renderFacts(){
+  const el=document.getElementById('factsbody');if(!el||typeof FACTS==='undefined')return;
+  el.innerHTML=FACTS.map((f,i)=>`<div class="card2c"><h3>${f[0]}</h3><div class="fact">${f[1]}</div>${f[2]?`<div class="exs" style="margin-top:9px">${f[2].map(e=>exChip(e)).join('')}</div>`:''}</div>`).join('');
+}
+
+/* ══════ С РУССКОГО (обратный словарь, если есть REV) ══════ */
+function renderRev(){
+  const el=document.getElementById('revlist');if(!el||typeof REV==='undefined')return;
+  const q=(document.getElementById('revq').value||'').toLowerCase().trim();
+  let html='';
+  REV.forEach(r=>{
+    const hit=!q||r.ru.toLowerCase().includes(q);
+    const rows=r.rows.filter(x=>hit||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q));
+    if(!rows.length)return;
+    html+=`<div class="rev"><div class="rev-h">«${esc(r.ru)}»</div>`+(r.note?`<div class="note" style="margin:6px 0">${r.note}</div>`:'')+rows.map(x=>`<div class="rev-r" onclick="speak('${sp(x[1])}')"><span class="pill" style="background:${PREPS[x[0]].c}">${lab(x[0])}</span><b>${esc(x[1])}</b><i>${esc(x[2])}</i></div>`).join('')+`</div>`;
+  });
+  el.innerHTML=html||'<div class="note">Ничего не найдено. Попробуй: через, на, за, с, по, для, из-за.</div>';
 }
 
 /* ══════ ПРИМЕРЫ ══════ */
 let exF='all';
 function renderEx(){
-  document.getElementById('exfilt').innerHTML=['all'].concat(ORDER).map(k=>`<button class="fchip ${k===exF?'on':''}" onclick="exF='${k}';renderEx()" ${k!=='all'?`style="${k===exF?'':'border-color:'+PREPS[k].c+';color:'+PREPS[k].c}"`:''}>${k==='all'?'Все':PREPS[k].n}</button>`).join('');
+  document.getElementById('exfilt').innerHTML=['all'].concat(ORDER).map(k=>`<button class="fchip ${k===exF?'on':''}" onclick="exF='${k}';renderEx()" ${k!=='all'?`style="${k===exF?'':'border-color:'+PREPS[k].c+';color:'+PREPS[k].c}"`:''}>${k==='all'?'Все':lab(k)}</button>`).join('');
   const q=(document.getElementById('exsearch').value||'').toLowerCase().trim();
   let html='',n=0;
   ORDER.forEach(p=>{
     if(exF!=='all'&&exF!==p)return;
-    const tags=Object.keys(TAGS).filter(t=>t.split('-')[0]===p);
     let ph='';
-    tags.forEach(t=>{
-      const list=ITEMS.filter(it=>it.tag===t&&(!q||plain(it,it.ans).toLowerCase().includes(q)||it.ru.toLowerCase().includes(q)));
+    TAGLIST.filter(t=>t.split('-')[0]===p).forEach(t=>{
+      const list=ITEMS.filter(it=>it.tag===t&&(!q||plain(it,it.p).toLowerCase().includes(q)||it.ru.toLowerCase().includes(q)));
       if(!list.length)return;
       n+=list.length;
-      ph+=`<div class="catlbl"><span class="pill" style="background:${PREPS[p].c}">${PREPS[p].n}</span>${esc(TAGS[t].name)} <span class="cnt">${list.length}</span></div><div class="note" style="margin-bottom:8px">${TAGS[t].rule}</div>`;
-      list.forEach(it=>{ph+=`<div class="idiom" onclick="speak('${sp(plain(it,it.ans))}')"><div class="body"><div class="ph" style="font-weight:600;font-size:.98rem;color:var(--txt)">${filledHTML(it,it.ans)}</div><div class="ru">${esc(it.ru)}</div></div><button class="spk">🔊</button></div>`;});
+      ph+=`<div class="catlbl"><span class="pill" style="background:${PREPS[p].c}">${lab(p)}</span>${esc(TAGS[t].name)} <span class="cnt">${list.length}</span></div><div class="note" style="margin-bottom:8px">${TAGS[t].rule}</div>`;
+      list.forEach(it=>{ph+=`<div class="idiom" onclick="speak('${sp(plain(it,it.p))}')"><div class="body"><div class="ph" style="font-weight:600;font-size:.98rem;color:var(--txt)">${filledHTML(it,it.p)}</div><div class="ru">${esc(it.ru)}</div></div><button class="spk">🔊</button></div>`;});
     });
     html+=ph;
   });
@@ -554,41 +599,66 @@ function renderEx(){
 }
 
 /* ══════ ТРЕНАЖЁР ══════ */
-let tm='fill',curSet='all',deck=[],cur=null,okN=0,totN=0,streak=0,locked=false,deckBuilt=false,roundSize=0,advT=null;
-function buildDeck(){deck=shuffle(ITEMS.filter(it=>inSetOf(curSet,it)));roundSize=deck.length;deckBuilt=true;}
-function updProg(){document.getElementById('ok').textContent=okN;document.getElementById('tot').textContent=totN;document.getElementById('fill').style.width=(roundSize?okN/roundSize*100:0)+'%';document.getElementById('streak').textContent=streak>=3?'🔥 '+streak:'';}
+let tm='fill',curSet='all',deck=[],cur=null,okN=0,totN=0,streak=0,locked=false,deckBuilt=false,roundSize=0,advT=null,focusTag=null;
+function copies(tag){const s=stats[tag];if(!s||s[1]<2)return 1;const a=s[0]/s[1];return a<.5?3:(a<.75?2:1);}
+function noAdj(d){for(let i=1;i<d.length;i++){if(d[i]===d[i-1]){const j=(i+1)%d.length;const t=d[i];d[i]=d[j];d[j]=t;}}return d;}
+function poolT(){if(tm==='sound')return SNDITEMS.slice();let p=ITEMS.filter(it=>inSetOf(curSet,it));if(focusTag)p=p.filter(it=>it.tag===focusTag);return p;}
+function buildDeck(){
+  const p=poolT();let d;
+  if(smart&&tm!=='sound'&&!focusTag){d=[];p.forEach(it=>{for(let c=copies(it.tag);c>0;c--)d.push(it);});d=noAdj(shuffle(d));}
+  else d=shuffle(p);
+  deck=d;roundSize=d.length;deckBuilt=true;
+}
+function updProg(){document.getElementById('ok').textContent=okN;document.getElementById('tot').textContent=totN;document.getElementById('fill').style.width=(roundSize?Math.min(100,totN/roundSize*100):0)+'%';document.getElementById('streak').textContent=streak>=3?'🔥 '+streak:'';}
 function setTM(m,b){tm=m;document.querySelectorAll('#trmodes .nb').forEach(x=>x.classList.remove('on'));b.classList.add('on');resetT();}
 function setSetT(k){curSet=k;resetT();}
-function resetT(){clearTimeout(advT);okN=0;totN=0;streak=0;setChips('trset',curSet,'setSetT');buildDeck();updProg();nextT();}
+function setFocus(t){focusTag=t;resetT();}
+function toggleSmart(){smart=!smart;lsSet('pp_smart_'+CFG.key,smart);resetT();}
+function resetStats(){stats={};lsSet('pp_'+CFG.key,stats);resetT();toast('Статистика сброшена');}
+function resetT(){clearTimeout(advT);okN=0;totN=0;streak=0;setChips('trset',curSet,'setSetT');document.getElementById('trset').style.display=tm==='sound'?'none':'';buildDeck();updProg();renderWeak();nextT();}
+function renderWeak(){
+  const el=document.getElementById('weak');if(!el)return;
+  const weak=TAGLIST.map(t=>({t,a:acc(t),n:(stats[t]||[0,0])[1]})).filter(x=>x.n>=3&&x.a<.8).sort((a,b)=>a.a-b.a).slice(0,4);
+  let h=`<div class="weak"><div class="weak-h"><span>🎯 Слабые места</span><span><button class="fchip ${smart?'on':''}" onclick="toggleSmart()">умная колода: ${smart?'вкл':'выкл'}</button> <button class="fchip" onclick="resetStats()">🗑</button></span></div>`;
+  if(focusTag)h+=`<div class="filterbar"><button class="fchip on" onclick="setFocus(null)">✕ только: ${esc(TAGS[focusTag].name)}</button></div>`;
+  else if(weak.length)h+=`<div class="filterbar">`+weak.map(x=>`<button class="fchip" onclick="setFocus('${x.t}')">${esc(TAGS[x.t].name)} · ${Math.round(x.a*100)}%</button>`).join('')+`</div>`;
+  else h+=`<div class="weak-n">Пока мало данных. Ответь хотя бы на 3 вопроса по каждому правилу, и здесь появятся слабые места.${smart?' Колода сама будет чаще давать то, в чём ты ошибаешься.':''}</div>`;
+  el.innerHTML=h+'</div>';
+}
 function nextT(){clearTimeout(advT);if(!deckBuilt)buildDeck();if(!deck.length){showEnd();return;}cur=deck.pop();locked=false;renderCard();}
-function showEnd(){const pct=totN?Math.round(okN/totN*100):0;document.getElementById('card').innerHTML=`<div class="sumcard"><div class="big">${okN} / ${totN}</div><div style="color:var(--muted);margin:6px 0 12px">Раунд закончен · ${pct}% верно</div><button class="bigbtn" onclick="resetT()">↺ Ещё раунд</button></div>`;}
+function showEnd(){const pct=totN?Math.round(okN/totN*100):0;document.getElementById('card').innerHTML=`<div class="sumcard"><div class="big">${okN} / ${totN}</div><div style="color:var(--muted);margin:6px 0 12px">Раунд закончен · ${pct}% верно</div><button class="bigbtn" onclick="resetT()">↺ Ещё раунд</button></div>`;renderWeak();}
 function whyOpts(it){
-  const same=Object.keys(TAGS).filter(t=>t!==it.tag&&t.split('-')[0]===it.p);
-  const other=Object.keys(TAGS).filter(t=>t.split('-')[0]!==it.p);
-  const picks=shuffle(same).slice(0,2).concat(shuffle(other).slice(0,1));
-  return shuffle([it.tag].concat(picks));
+  const same=TAGLIST.filter(t=>t!==it.tag&&t.split('-')[0]===it.p);
+  const other=TAGLIST.filter(t=>t.split('-')[0]!==it.p);
+  return shuffle([it.tag].concat(shuffle(same).slice(0,2),shuffle(other).slice(0,1)));
 }
 function renderCard(){
   const it=cur,card=document.getElementById('card');
-  let cue='',body='',opts=[],label='',cls='opt p',wrong=null;
-  if(tm==='fill'){label='вставь предлог';body=blankHTML(it);opts=FAM[curSet];}
-  else if(tm==='ru'){label='по переводу';cue=esc(it.ru);body=blankHTML(it);opts=FAM[curSet];}
-  else if(tm==='audio'){label='на слух';cue='Послушай предложение и выбери предлог';body=blankHTML(it);opts=FAM[curSet];setTimeout(()=>speak(plain(it,it.ans)),120);}
-  else if(tm==='err'){label='найди ошибку';cue='В предложении ошибка. Какой предлог правильный?';const o=FAM.all.filter(x=>x!==it.ans);wrong=o[Math.floor(Math.random()*o.length)];body=filledHTML(it,wrong,'bad');opts=FAM.all.filter(x=>x!==wrong);}
-  else{label='почему?';cue='Почему здесь именно этот предлог?';body=filledHTML(it,it.ans);opts=whyOpts(it);cls='opt long';}
-  const btns=opts.map(k=>`<button class="${cls}" data-k="${k}" onclick="ansT('${k}')">${tm==='why'?esc(TAGS[k].name):PREPS[k].n}</button>`).join('');
-  card.innerHTML=`<span class="tag">${label}</span>${cue?`<div class="cue">${cue}</div>`:''}<div class="big-q sm">${body}</div>${tm==='audio'?`<div style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="speak('${sp(plain(it,it.ans))}')">🔊 ещё раз</button></div>`:''}<div class="${tm==='why'?'opts':'optrow'}">${btns}</div><div id="fb"></div>`;
+  let cue='',body='',opts=[],label='',cls='opt p';
+  if(tm==='fill'){label='вставь предлог';body=blankHTML(it);opts=SETS[curSet];}
+  else if(tm==='ru'){label='по переводу';cue=esc(it.ru);body=blankHTML(it);opts=SETS[curSet];}
+  else if(tm==='audio'){label='на слух';cue='Послушай предложение и выбери предлог';body=blankHTML(it);opts=SETS[curSet];setTimeout(()=>speak(plain(it,it.p)),120);}
+  else if(tm==='err'){label='найди ошибку';cue='В предложении ошибка. Какой предлог правильный?';const o=SETS.all.filter(x=>x!==it.p);const wrong=o[Math.floor(Math.random()*o.length)];body=filledHTML(it,wrong,'bad');opts=SETS.all.filter(x=>x!==wrong);}
+  else if(tm==='sound'){label='tra или fra?';cue='Оба слова верны, но на слух лучше одно. Какое?';body=blankHTML(it);opts=['tra','fra'];}
+  else{label='почему?';cue='Почему здесь именно этот предлог?';body=filledHTML(it,it.p);opts=whyOpts(it);cls='opt long';}
+  const btns=opts.map(k=>`<button class="${cls}" data-k="${k}" onclick="ansT('${k}')">${tm==='why'?esc(TAGS[k].name):(tm==='sound'?k.toUpperCase():lab(k))}</button>`).join('');
+  card.innerHTML=`<span class="tag">${label}</span>${cue?`<div class="cue">${cue}</div>`:''}<div class="big-q sm">${body}</div>${tm==='audio'?`<div style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="speak('${sp(plain(it,it.p))}')">🔊 ещё раз</button></div>`:''}<div class="${tm==='why'?'opts':'optrow'}">${btns}</div><div id="fb"></div>`;
 }
+function sndRule(it){const nx=(it.post.trim().split(/\s+/)[0]||'').toLowerCase();const o=it.ans==='tra'?'fra':'tra';return `<b>tra</b> и <b>fra</b> значат одно и то же — выбор только на слух. Здесь лучше <b>${it.ans}</b>: в «${o} ${nx}» два похожих слога подряд, а «${it.ans} ${nx}» звучит чище.`;}
 function ansT(k){
   if(locked)return;locked=true;
-  const it=cur,key=tm==='why'?it.tag:it.ans,ok=k===key;
-  totN++;if(ok){okN++;streak++;}else streak=0;updProg();
+  const it=cur,key=tm==='why'?it.tag:(tm==='sound'?it.ans:it.p),ok=k===key;
+  totN++;if(ok){okN++;streak++;}else streak=0;
+  if(tm!=='sound')rec(it.tag,ok);
+  updProg();
   document.querySelectorAll('#card [data-k]').forEach(b=>{if(b.dataset.k===key)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
   const T=TAGS[it.tag];
-  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><div class="fh">${ok?'✓ Верно':'✗ Не совсем'} — ${esc(tm==='why'?T.name:PREPS[it.ans].n)}</div><div class="fs">${filledHTML(it,it.ans)}</div><div class="fru">${esc(it.ru)}</div><div class="frule">${T.rule}</div></div><div style="text-align:center"><button class="bigbtn" onclick="nextT()">Дальше →</button></div>`;
-  if(tm!=='audio')speak(plain(it,it.ans));
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><div class="fh">${ok?'✓ Верно':'✗ Не совсем'} — ${esc(tm==='why'?T.name:(tm==='sound'?it.ans.toUpperCase():lab(it.p)))}</div><div class="fs">${filledHTML(it,it.p)}</div><div class="fru">${esc(it.ru)}</div><div class="frule">${tm==='sound'?sndRule(it):T.rule}</div></div><div style="text-align:center"><button class="bigbtn" onclick="nextT()">Дальше →</button></div>`;
+  if(tm!=='audio')speak(plain(it,it.p));
   if(ok)advT=setTimeout(()=>{if(cur===it)nextT();},2600);
+  if(tm!=='sound')renderWeakSoft();
 }
+function renderWeakSoft(){/* обновляем панель только когда раунд закончится, чтобы не прыгал интерфейс */}
 
 /* ══════ ТЕСТ ══════ */
 let tSet='all',tCnt=10,TQ=[],tDone={},tOk=0,testBuilt=false;
@@ -601,31 +671,31 @@ function buildTest(){
   const pool=shuffle(ITEMS.filter(it=>inSetOf(tSet,it)));
   TQ=tCnt==='all'?pool:pool.slice(0,tCnt);
   document.getElementById('ttot').textContent=TQ.length;
-  document.getElementById('testbody').innerHTML=TQ.map((it,i)=>`<div class="q" id="q${i}"><div class="qt"><span class="qn">${i+1}.</span>${blankHTML(it)}</div><div class="qru">${esc(it.ru)}</div><div class="qopts">${FAM[tSet].map(k=>`<button class="qo" data-k="${k}" onclick="tAns(${i},'${k}')">${PREPS[k].n}</button>`).join('')}</div><div class="qexp" id="e${i}"></div></div>`).join('');
+  document.getElementById('testbody').innerHTML=TQ.map((it,i)=>`<div class="q" id="q${i}"><div class="qt"><span class="qn">${i+1}.</span>${blankHTML(it)}</div><div class="qru">${esc(it.ru)}</div><div class="qopts">${SETS[tSet].map(k=>`<button class="qo" data-k="${k}" onclick="tAns(${i},'${k}')">${lab(k)}</button>`).join('')}</div><div class="qexp" id="e${i}"></div></div>`).join('');
   document.getElementById('tsum').innerHTML='';
   tProg();
 }
 function tProg(){document.getElementById('tok').textContent=tOk;document.getElementById('tfill').style.width=(TQ.length?tOk/TQ.length*100:0)+'%';}
 function tAns(i,k){
   if(tDone[i]!==undefined)return;
-  const it=TQ[i],ok=k===it.ans;tDone[i]=ok;if(ok)tOk++;
+  const it=TQ[i],ok=k===it.p;tDone[i]=ok;if(ok)tOk++;rec(it.tag,ok);
   const box=document.getElementById('q'+i);box.classList.toggle('ok',ok);
-  box.querySelectorAll('.qo').forEach(b=>{if(b.dataset.k===it.ans)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
+  box.querySelectorAll('.qo').forEach(b=>{if(b.dataset.k===it.p)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
   const e=document.getElementById('e'+i);e.className='qexp '+(ok?'ok':'no');
-  e.innerHTML=`<b class="k">${ok?'✓':'✗'} ${filledHTML(it,it.ans)}</b><br>${TAGS[it.tag].rule}`;
-  speak(plain(it,it.ans));
+  e.innerHTML=`<b class="k">${ok?'✓':'✗'} ${filledHTML(it,it.p)}</b><br>${TAGS[it.tag].rule}`;
+  speak(plain(it,it.p));
   tProg();
   if(Object.keys(tDone).length===TQ.length)tFinish();
 }
 function tFinish(){
   const pct=Math.round(tOk/TQ.length*100);
   const bad=TQ.map((it,i)=>({it,i})).filter(x=>!tDone[x.i]);
-  document.getElementById('tsum').innerHTML=`<div class="card2c sumcard"><div class="big">${tOk} / ${TQ.length}</div><div style="color:var(--muted)">${pct}% верно${pct===100?' · 🎉 без ошибок':''}</div>${bad.length?`<div class="ml"><b style="color:var(--oro)">Над чем поработать:</b>`+bad.map(x=>`<div><span class="pill" style="background:${PREPS[x.it.p].c}">${PREPS[x.it.p].n}</span>${filledHTML(x.it,x.it.ans)}<br><span style="color:var(--muted)">${esc(TAGS[x.it.tag].name)}</span></div>`).join('')+`</div>`:''}</div>`;
+  document.getElementById('tsum').innerHTML=`<div class="card2c sumcard"><div class="big">${tOk} / ${TQ.length}</div><div style="color:var(--muted)">${pct}% верно${pct===100?' · 🎉 без ошибок':''}</div>${bad.length?`<div class="ml"><b style="color:var(--oro)">Над чем поработать:</b>`+bad.map(x=>`<div><span class="pill" style="background:${PREPS[x.it.p].c}">${lab(x.it.p)}</span>${filledHTML(x.it,x.it.p)}<br><span style="color:var(--muted)">${esc(TAGS[x.it.tag].name)}</span></div>`).join('')+`</div>`:''}</div>`;
   document.getElementById('tsum').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 /* ══════ СТАРТ ══════ */
-renderRules();renderEx();setChips('trset',curSet,'setSetT');
+renderRules();renderFacts();renderRev();renderEx();setChips('trset',curSet,'setSetT');
 if(ttsKey)markConn();
 </script>
 </body>
