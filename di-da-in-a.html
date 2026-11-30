@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇮🇹 Di · Da · In · A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1510;--card:#251d16;--card2:#2c2219;--line:#3a2d22;--txt:#f4ede2;--muted:#9c8b76;--oro:#d9a441;--oro2:#e6bd5c;--verde:#6ba368;--verde2:#7fbf7a;--terra:#c96f4a;--rosso:#c1553f;--blu:#4f8a86;--viola:#a06a86;--green-bg:rgba(107,163,104,.16);--red-bg:rgba(193,85,63,.16);--shadow:0 8px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;line-height:1.5}
+header{text-align:center;padding:28px 18px 16px;background:linear-gradient(135deg,#1b1510,#7a4a1e 55%,#3a2416);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+header::after{content:'🧭';position:absolute;font-size:7rem;opacity:.06;top:50%;left:50%;transform:translate(-50%,-50%)}
+header .flag{font-size:1.8rem;letter-spacing:.3em;position:relative}
+header h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(1.5rem,5vw,2.4rem);color:var(--oro2);margin:.08em 0 .04em;position:relative}
+header p{color:var(--muted);font-size:.86rem;font-style:italic;font-family:'Fraunces',serif;position:relative}
+#api{background:#150f0b;border-bottom:1px solid var(--line);padding:8px 14px;font-size:.72rem}
+.api-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.api-in{flex:1;min-width:150px;background:var(--card2);border:1px solid var(--line);border-radius:7px;color:var(--txt);font-size:.76rem;padding:7px 10px;outline:none;font-family:'Inter'}
+.btn-c{background:var(--terra);border:none;border-radius:7px;color:#fff;font-weight:700;font-size:.74rem;padding:7px 13px;cursor:pointer}
+.btn-x{background:var(--card2);border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:.74rem;padding:7px 10px;cursor:pointer}
+#st{font-size:.66rem;margin-top:4px;min-height:12px;color:var(--muted)}#st.ok{color:var(--verde2)}#st.err{color:var(--rosso)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5a4a3a;margin-right:5px}.dot.on{background:var(--verde)}
+.hint{font-size:.64rem;color:#7a6a58;margin-top:5px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 80px}
+.nav{display:flex;gap:7px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.nb{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:9px 18px;border-radius:99px;font-weight:700;font-size:.86rem;cursor:pointer;transition:.15s}
+.nb.on{background:var(--terra);border-color:var(--terra);color:#fff}
+.tab{display:none}.tab.on{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card2c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card2c::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--oro),var(--terra))}
+.card2c h3{font-family:'Fraunces',serif;color:var(--oro2);font-size:1.08rem;margin-bottom:10px}
+.note{margin-top:9px;font-size:.83rem;color:#cabfd8;background:rgba(155,127,224,.08);border-left:3px solid var(--viola);padding:7px 11px;border-radius:0 8px 8px 0;line-height:1.55}
+.note:first-child{margin-top:0}
+.catlbl{font-family:'Fraunces',serif;color:var(--oro2);font-size:.95rem;margin:14px 0 7px;display:flex;align-items:center;gap:6px}
+.catlbl:first-child{margin-top:0}
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{border:1px solid var(--line);background:var(--card2);color:var(--muted);padding:5px 12px;border-radius:99px;font-size:.74rem;font-weight:700;cursor:pointer}
+.fchip.on{background:var(--oro);border-color:var(--oro);color:#1a1206}
+.srch{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:.9rem;padding:9px 12px;outline:none;font-family:'Inter';margin-bottom:12px}
+.srch:focus{border-color:var(--oro)}
+.idiom{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px;cursor:pointer}
+.idiom:hover{border-color:var(--oro)}
+.idiom .ic{font-size:1.4rem;flex:0 0 auto}
+.idiom .body{flex:1}
+.idiom .ph{font-family:'Fraunces',serif;font-weight:700;color:var(--oro2);font-size:1.02rem}
+.idiom .ru{color:var(--muted);font-size:.82rem}
+.idiom .spk{background:none;border:none;color:var(--viola);cursor:pointer;font-size:1rem;opacity:.7}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden}
+.vc-head{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer}
+.vc-head .inf{font-family:'Fraunces',serif;font-weight:700;font-size:1.25rem;color:var(--oro2)}
+.vc-head .vemoji{font-size:1.6rem;line-height:1;flex:0 0 auto}
+.vc-head .ru{color:var(--muted);font-size:.9rem;flex:1}
+.vc-head .badge{font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted)}
+.vc-head .badge.irr{color:var(--rosso);border-color:var(--rosso)}
+.vc-head .badge.ess{color:var(--blu);border-color:var(--blu)}
+.vc-head .badge.ref{color:var(--viola);border-color:var(--viola)}
+.vc-head .spk{background:none;border:none;color:var(--viola);cursor:pointer;font-size:1.05rem;opacity:.65}
+.vc-head .chev{color:var(--muted);transition:.2s;font-size:.8rem}
+.vc.open .chev{transform:rotate(90deg)}
+.vc-body{display:none;padding:0 15px 14px;border-top:1px solid var(--line)}
+.vc.open .vc-body{display:block;animation:fade .25s}
+.sect{margin-top:12px}
+.sect h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--oro);margin-bottom:7px}
+.conj{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cr{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.92rem}
+.cr .pn{color:var(--muted);font-size:.8rem;white-space:nowrap}.cr .vf{font-family:'Fraunces',serif;font-weight:700;color:var(--txt);text-align:right}
+.ppnote{color:var(--muted);font-size:.78rem;margin-top:6px}
+.modes{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar{flex:1;height:8px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--oro));transition:.4s}
+.prog .n{font-weight:700;font-size:.8rem;color:var(--muted)}.prog .n b{color:var(--verde2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:40px 20px 24px;box-shadow:var(--shadow);text-align:center;min-height:210px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--oro),var(--terra));border-radius:18px 18px 0 0}
+.card .tag{position:absolute;top:12px;right:14px;font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.card .cue{color:var(--muted);font-size:.84rem;font-style:italic;font-family:'Fraunces',serif;margin-bottom:6px}
+.card .big-q{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:600;color:var(--txt)}
+.card .big-q.sm{font-size:1.12rem;font-weight:400;font-style:italic;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:11px 14px;border-radius:10px;cursor:pointer;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;transition:.15s;text-align:center}
+.opt:hover{border-color:var(--oro);color:var(--oro2)}
+.opt.ok{background:var(--green-bg);border-color:var(--verde);color:var(--verde2)}
+.opt.no{background:var(--red-bg);border-color:var(--rosso);color:var(--terra)}
+.sub{display:flex;justify-content:space-between;margin-top:13px;font-size:.78rem}
+.sub button{background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:'Inter';font-size:.78rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.q.ok{border-color:var(--verde)}
+.q .qt{font-size:1.02rem;line-height:1.7}
+.qopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qo{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:7px 13px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.96rem;text-align:left}
+.qo:hover{border-color:var(--oro);color:var(--oro2)}.qo.ok{background:var(--green-bg);border-color:var(--verde);color:var(--verde2)}.qo.no{background:var(--red-bg);border-color:var(--rosso);color:var(--terra)}
+.bigbtn{display:inline-block;margin-top:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-family:'Inter';font-weight:700;font-size:.84rem;padding:9px 16px;border-radius:10px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}footer a{color:var(--oro)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(60px);background:var(--oro);color:#1a1206;font-weight:700;padding:11px 20px;border-radius:99px;box-shadow:var(--shadow);opacity:0;transition:.35s;z-index:60;font-size:.9rem}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.pc-head{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);border-top:4px solid var(--pc)}
+.pc-head .pn{font-family:'Fraunces',serif;font-weight:700;font-size:2rem;color:var(--pc);line-height:1;min-width:58px}
+.pc-head .pq{color:var(--muted);font-size:.84rem;line-height:1.35}
+.pc-body{padding:6px 16px 14px}
+.rl{margin-top:11px}
+.rl h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--pc);margin-bottom:6px}
+.exs{display:flex;flex-wrap:wrap;gap:6px}
+.ex{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:5px 10px;cursor:pointer;font-size:.9rem;line-height:1.3}
+.ex:hover{border-color:var(--pc)}
+.ex b{font-family:'Fraunces',serif;color:var(--txt)}
+.ex i{display:block;color:var(--muted);font-size:.74rem;font-style:normal}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.twin div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:.86rem;cursor:pointer}
+.twin div i{display:block;color:var(--muted);font-size:.74rem;font-style:normal}
+.twin b{font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:6px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 7px;text-align:center}
+.tbl th{color:var(--oro);background:var(--card2);font-weight:700}
+.tbl td:first-child{font-weight:700;text-align:left}
+ol.steps{margin:6px 0 0 20px;font-size:.88rem;line-height:1.7;color:var(--txt)}
+ol.steps b{color:var(--oro2)}
+.blank{display:inline-block;min-width:44px;border-bottom:2px solid var(--oro);text-align:center;color:transparent;margin:0 2px}
+.hl{font-weight:800;font-family:'Fraunces',serif}
+.bad{font-weight:800;font-family:'Fraunces',serif;color:var(--rosso);text-decoration:line-through}
+.fb{margin-top:14px;text-align:left;border-radius:11px;padding:11px 13px;font-size:.86rem;line-height:1.55;border:1px solid var(--line);background:var(--card2)}
+.fb.ok{border-color:var(--verde);background:var(--green-bg)}.fb.no{border-color:var(--rosso);background:var(--red-bg)}
+.fb .fh{font-weight:800;margin-bottom:3px}.fb.ok .fh{color:var(--verde2)}.fb.no .fh{color:var(--terra)}
+.fb .fs{font-family:'Fraunces',serif;font-size:1rem}
+.fb .fru{color:var(--muted)}
+.fb .frule{margin-top:4px;color:#cabfd8}
+.optrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.opt.p{font-size:1.15rem;font-weight:800}
+.opt.long{font-size:.86rem;font-family:'Inter';font-weight:600;line-height:1.35}
+.qn{color:var(--muted);font-weight:700;margin-right:4px}
+.qru{color:var(--muted);font-size:.8rem;margin-top:2px}
+.qexp{font-size:.82rem;line-height:1.5;margin-top:8px;color:#cabfd8}
+.qexp.no b.k{color:var(--terra)}.qexp.ok b.k{color:var(--verde2)}
+.sumcard{text-align:center}
+.sumcard .big{font-family:'Fraunces',serif;font-size:2rem;color:var(--oro2)}
+.ml{text-align:left;font-size:.84rem;margin-top:10px}
+.ml div{border-top:1px solid var(--line);padding:6px 0}
+.pill{display:inline-block;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 8px;color:#1a1206;margin-right:6px;vertical-align:middle}
+.cnt{color:var(--muted);font-weight:400;font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="flag">🇮🇹</div>
+  <h1>Di · Da · In · A</h1>
+  <p>Четыре главных предлога: правила, примеры, тренажёр, тест</p>
+</header>
+<div id="api">
+  <div class="api-row"><span><span class="dot" id="dot"></span>🔊 Google TTS</span>
+    <input class="api-in" id="key" type="password" placeholder="API ключ (необязательно)">
+    <button class="btn-c" onclick="connectKey()">OK</button>
+    <button class="btn-x" id="clr" style="display:none" onclick="clearKey()">✕</button></div>
+  <div id="st"></div><div class="hint" id="hint">Тот же ключ, что в словаре. Без ключа — голос браузера.</div>
+</div>
+<div class="wrap">
+  <div class="nav">
+    <button class="nb on" onclick="tab('rules',this)">📖 Правила</button>
+    <button class="nb" onclick="tab('ex',this)">💬 Примеры</button>
+    <button class="nb" onclick="tab('train',this)">🏋️ Тренажёр</button>
+    <button class="nb" onclick="tab('test',this)">📝 Тест</button>
+  </div>
+
+  <div class="tab on" id="rules">
+    <div class="card2c">
+      <h3>🧭 Как выбрать предлог</h3>
+      <ol class="steps">
+        <li>Сначала посмотри на <b>глагол</b>: он часто сам требует предлог. <i>cominciare <b>a</b>, imparare <b>a</b>, finire <b>di</b>, smettere <b>di</b>, avere bisogno <b>di</b></i>.</li>
+        <li><b>Человек</b>: «к кому, у кого» — <b>da</b> (<i>vado da Marco</i>), «кому» — <b>a</b> (<i>telefono a Marco</i>), «чей» — <b>di</b> (<i>la macchina di Marco</i>).</li>
+        <li><b>Место</b>: город или маленький остров — <b>a</b>; страна, регион, транспорт, помещение, улица — <b>in</b>.</li>
+        <li><b>«Чей, чего, о чём, из чего, сколько»</b> — <b>di</b>.</li>
+        <li><b>«Откуда, с каких пор, для чего»</b> — <b>da</b>.</li>
+      </ol>
+    </div>
+    <div id="rulesbody"></div>
+
+    <div class="card2c">
+      <h3>⚖️ Пары-близнецы: чувствуй разницу</h3>
+      <div class="twin"><div onclick="speak('una tazza di tè')"><b>tazza di tè</b><i>чашка чая (внутри чай)</i></div><div onclick="speak('una tazza da tè')"><b>tazza da tè</b><i>чайная чашка (посуда)</i></div></div>
+      <div class="twin"><div onclick="speak('Piotr è di Cracovia')"><b>è di</b> Cracovia<i>родом из Кракова</i></div><div onclick="speak('Piotr viene da Cracovia')"><b>viene da</b> Cracovia<i>приехал из Кракова</i></div></div>
+      <div class="twin"><div onclick="speak('la casa di Marco')">la casa <b>di</b> Marco<i>дом Марко</i></div><div onclick="speak('vado da Marco')">vado <b>da</b> Marco<i>иду к Марко</i></div></div>
+      <div class="twin"><div onclick="speak('Ho finito di lavorare')">finito <b>di</b> lavorare<i>закончил работать</i></div><div onclick="speak('Lavoro da due anni')">lavoro <b>da</b> due anni<i>работаю уже два года</i></div></div>
+      <div class="twin"><div onclick="speak('bravo in matematica')">bravo <b>in</b> matematica<i>силён в предмете</i></div><div onclick="speak('bravo a disegnare')">bravo <b>a</b> disegnare<i>хорошо рисует (глагол)</i></div></div>
+      <div class="twin"><div onclick="speak('da un\'ora')"><b>da</b> un'ora<i>уже час (началось и идёт)</i></div><div onclick="speak('in un\'ora')"><b>in</b> un'ora<i>за час</i></div></div>
+      <div class="twin"><div onclick="speak('tra un\'ora')"><b>tra</b> un'ora<i>через час</i></div><div onclick="speak('a mezzogiorno')"><b>a</b> mezzogiorno<i>в полдень</i></div></div>
+      <div class="twin"><div onclick="speak('vado a piedi')">vado <b>a</b> piedi<i>иду пешком</i></div><div onclick="speak('vado in macchina')">vado <b>in</b> macchina<i>еду на машине</i></div></div>
+      <div class="twin"><div onclick="speak('Di notte dormo poco')"><b>di</b> notte<i>ночью (обычно)</i></div><div onclick="speak('Da bambino giocavo a calcio')"><b>da</b> bambino<i>в детстве</i></div></div>
+    </div>
+
+    <div class="card2c">
+      <h3>🔗 Предлог + артикль</h3>
+      <div class="note">Когда после предлога идёт существительное с артиклем, они сливаются. Названия городов и стран, а также <i>casa, scuola, letto</i> в устойчивых парах идут без артикля: <i>a Roma, in Italia, a scuola</i>.</div>
+      <table class="tbl"><tr><th></th><th>il</th><th>lo</th><th>la</th><th>l'</th><th>i</th><th>gli</th><th>le</th></tr>
+      <tr><td>a</td><td>al</td><td>allo</td><td>alla</td><td>all'</td><td>ai</td><td>agli</td><td>alle</td></tr>
+      <tr><td>in</td><td>nel</td><td>nello</td><td>nella</td><td>nell'</td><td>nei</td><td>negli</td><td>nelle</td></tr>
+      <tr><td>di</td><td>del</td><td>dello</td><td>della</td><td>dell'</td><td>dei</td><td>degli</td><td>delle</td></tr>
+      <tr><td>da</td><td>dal</td><td>dallo</td><td>dalla</td><td>dall'</td><td>dai</td><td>dagli</td><td>dalle</td></tr></table>
+      <div class="note"><i>Vado <b>al</b> lavoro</i> (иду на работу) · <i>sono <b>nel</b> parco</i> (я в парке) · <i>più alto <b>del</b> suo amico</i> (выше своего друга) · <i>vado <b>dal</b> medico</i> (иду к врачу).</div>
+    </div>
+
+    <div class="card2c">
+      <h3>➕ Ещё четыре предлога урока</h3>
+      <div class="note"><b>CON</b> — с, с помощью: <i>con i colleghi, con una penna</i>.</div>
+      <div class="note"><b>SU</b> — на (на поверхности), на тему: <i>il libro è sul tavolo; un libro su Roma</i>.</div>
+      <div class="note"><b>TRA = FRA</b> — через, между, среди: <i onclick="speak('Mia moglie viene fra dieci minuti')">Mia moglie viene fra dieci minuti</i>; <i>La casa mia si trova tra la stazione e la banca</i>; <i>Tra i miei amici, io sono il più alto</i>.</div>
+      <div class="note"><b>PER</b> — чтобы, для кого, для чего; <b>partire per</b> — направление; срок с началом и концом: <i>Ho vissuto a Roma per due anni</i>.</div>
+    </div>
+  </div>
+
+  <div class="tab" id="ex">
+    <div class="card2c">
+      <h3>💬 Примеры <span class="cnt" id="excnt"></span></h3>
+      <div class="note">Нажми на предложение, чтобы услышать его. Предлог выделен цветом; под предложением — перевод.</div>
+      <div class="filterbar" id="exfilt" style="margin-top:12px"></div>
+      <input class="srch" id="exsearch" type="search" placeholder="🔎 Поиск (итал. или рус.)" oninput="renderEx()">
+      <div id="exlist"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="train">
+    <div class="modes" id="trmodes">
+      <button class="nb on" style="font-size:.76rem;padding:7px 12px" onclick="setTM('fill',this)">✏️ вставь</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('ru',this)">🇷🇺 по переводу</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('audio',this)">🎧 на слух</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('err',this)">🔎 найди ошибку</button>
+      <button class="nb" style="font-size:.76rem;padding:7px 12px" onclick="setTM('why',this)">🧠 почему?</button>
+    </div>
+    <div class="filterbar" id="trset" style="justify-content:center"></div>
+    <div class="prog"><span class="n">Верно: <b id="ok">0</b> / <span id="tot">0</span></span><div class="bar"><i id="fill"></i></div><span class="n" id="streak"></span></div>
+    <div class="card" id="card"></div>
+    <div class="sub"><button onclick="nextT()">→ Пропустить</button><button onclick="resetT()">↺ Заново</button></div>
+  </div>
+
+  <div class="tab" id="test">
+    <div class="filterbar" id="tset" style="justify-content:center"></div>
+    <div class="filterbar" id="tcnt" style="justify-content:center"></div>
+    <div class="prog"><span class="n">Верно: <b id="tok">0</b> / <span id="ttot">0</span></span><div class="bar"><i id="tfill"></i></div></div>
+    <div id="testbody"></div>
+    <div id="tsum"></div>
+    <div style="text-align:center"><button class="bigbtn" onclick="buildTest()">↺ Новый тест</button></div>
+  </div>
+
+  <footer>озвучка Neural2 · <a href="index.html">← Главная</a></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ══════ ПРЕДЛОГИ И ПРАВИЛА ══════ */
+const PREPS={a:{n:'A',c:'#4f8a86',q:'где? куда? · кому?'},in:{n:'IN',c:'#6ba368',q:'где? куда? (внутрь)'},di:{n:'DI',c:'#d9a441',q:'кого? чего? о чём?'},da:{n:'DA',c:'#c96f4a',q:'к кому? откуда? с каких пор?'}};
+
+const TAGS={
+'a-city':{name:'город или маленький остров',rule:'Перед названиями городов и маленьких островов ставится <b>a</b>: <i>a Roma, a Gdansk, a Capri</i>.'},
+'a-place':{name:'a casa, a scuola, a letto, a teatro, a tavola',rule:'Несколько мест всегда идут с <b>a</b> и без артикля: <i>a casa, a scuola, a letto, a teatro, a tavola</i>.'},
+'a-way':{name:'способ: пешком, вручную, верхом',rule:'<i>a piedi, a mano, a cavallo</i> — движение «своими силами», а не «внутри» транспорта.'},
+'a-who':{name:'кому? (адресат)',rule:'Кому адресовано действие — <b>a</b>: <i>telefonare a, scrivere a, dare a, chiedere a</i>.'},
+'a-sport':{name:'играть во что-то (спорт, игры)',rule:'<i>giocare <b>a</b> calcio, a carte, a tennis, a un gioco da tavolo</i>.'},
+'a-verb':{name:'после глагола или прилагательного (cominciare a…)',rule:'<b>a</b> + инфинитив после <i>cominciare, continuare, imparare, riuscire, aiutare, invitare, andare a trovare, restare a, essere bravo a</i>.'},
+'a-time':{name:'точное время, праздник, возраст',rule:'<i>a che ora, a mezzogiorno, a mezzanotte, a Natale, a Pasqua, a dieci anni</i> (в 10 лет).'},
+'in-country':{name:'страна, регион, большой остров',rule:'Страны, регионы, континенты и большие острова — <b>in</b>: <i>in Polonia, in Toscana, in Europa, in Sicilia</i>.'},
+'in-transp':{name:'транспорт',rule:'Едем «внутри» транспорта — <b>in</b>: <i>in macchina, in treno, in autobus, in bicicletta, in aereo, in nave</i>. Исключение: <i>a piedi</i>.'},
+'in-street':{name:'улица, площадь',rule:'<i>in via Roma, in piazza, in corso Italia</i> — улицы и площади всегда с <b>in</b>.'},
+'in-place':{name:'помещение или заведение',rule:'Помещения и заведения — <b>in</b>: <i>in ufficio, in cucina, in bagno, in banca, in farmacia, in palestra, in centro, in ospedale</i>.'},
+'in-season':{name:'время года',rule:'<i>in estate, in inverno, in autunno, in primavera</i> (также <i>d\'estate, d\'inverno</i>).'},
+'in-fixed':{name:'устойчивое сочетание (in vacanza, in ritardo…)',rule:'Просто выучить: <i>in vacanza, in ritardo, in fretta, in pensione, in viaggio, in ferie</i>.'},
+'in-lang':{name:'на каком языке',rule:'Язык после <b>in</b>: <i>in italiano, in polacco, in russo</i>.'},
+'in-dur':{name:'за какое время (in un\'ora)',rule:'<b>in</b> + срок = «за столько-то»: <i>faccio una pizza in un\'ora</i>. Не путай: <i>da un\'ora</i> — «уже час», <i>tra un\'ora</i> — «через час».'},
+'in-adj':{name:'bravo in…, fiducia in… (устойчивая связка)',rule:'<i>bravo <b>in</b> matematica</i> (в предмете), <i>fiducia <b>in</b> te</i>. Но <i>bravo <b>a</b> disegnare</i> (+ глагол).'},
+'di-poss':{name:'чей? (принадлежность)',rule:'<b>di</b> + владелец: <i>la macchina di mio fratello, il cellulare di mia moglie</i>. Вопрос: <i>Di chi è?</i>'},
+'di-orig':{name:'происхождение (essere di)',rule:'<i>essere <b>di</b> + город</i> — родом из: <i>Piotr è di Cracovia</i>. Не путай с <i>venire da</i> (приехать из).'},
+'di-mat':{name:'материал',rule:'Из чего сделано — <b>di</b> без артикля: <i>di lana, di cotone, di legno</i>.'},
+'di-cont':{name:'содержимое и количество',rule:'Сколько и чего: <i>un chilo <b>di</b> pane, un bicchiere <b>di</b> vino, una fetta <b>di</b> torta</i>. Внутри — само вещество.'},
+'di-about':{name:'о чём? о ком?',rule:'<i>parlare <b>di</b> lavoro, un libro <b>di</b> storia, discutere <b>di</b> calcio</i>.'},
+'di-verb':{name:'после глагола или выражения (finire di…)',rule:'<b>di</b> + инфинитив: <i>finire, smettere, decidere, dimenticare, cercare, sperare di; avere bisogno / paura / voglia di; non vedo l\'ora di</i>.'},
+'di-time':{name:'время суток (di notte, di sera)',rule:'Обычное время суток: <i>di notte, di giorno, di sera, di pomeriggio</i>.'},
+'di-comp':{name:'сравнение (più alto di me)',rule:'После <i>più / meno</i> «чем» кто-то или что-то: <i>più alto <b>di</b> me</i>.'},
+'da-who':{name:'к кому? у кого? (люди)',rule:'К человеку или к кому-то домой — <b>da</b>: <i>vado da Marco, cena da amici, vieni da me</i>.'},
+'da-from':{name:'откуда?',rule:'Откуда движение: <i>parte <b>da</b> Gdansk, vengo <b>da</b> Milano, torna <b>da</b> scuola, lontano <b>da</b> casa</i>.'},
+'da-purp':{name:'назначение (macchina da cucire)',rule:'<b>da</b> + существительное или инфинитив — для чего предмет: <i>macchina da cucire, ferro da stiro, camera da letto, qualcosa da bere, niente da fare</i>.'},
+'da-since':{name:'с какого момента (уже)',rule:'<b>da</b> + срок + <b>presente</b> = «уже столько-то»: <i>studio italiano da settembre, lavoro da due anni</i>.'},
+'da-role':{name:'в каком возрасте или роли (da bambino)',rule:'<i>da bambino, da giovane, da studente</i> — «в детстве, в молодости, будучи студентом».'}
+};
+
+/* ══════ КОНСПЕКТ ПО ПРЕДЛОГАМ ══════ */
+const RULES=[
+{p:'a',lead:'где? куда? (направление) · КОМУ? · города',items:[
+ ['Города и маленькие острова',[['a Roma','в Рим'],['a Gdansk','в Гданьск'],['a Capri','на Капри']]],
+ ['Несколько мест (без артикля)',[['a casa','дома / домой'],['a scuola','в школе'],['a letto','в постели'],['a teatro','в театре'],['a tavola','за столом']]],
+ ['«Пешком, вручную»',[['a piedi','пешком'],['a mano','вручную'],['a cavallo','верхом']]],
+ ['Кому?',[['telefono a Marco','звоню Марко'],['scrivo a mio fratello','пишу брату']]],
+ ['Спорт и игры',[['giocare a calcio','играть в футбол'],['giocare a carte','играть в карты']]],
+ ['После глаголов (+ инфинитив)',[['cominciare a','начинать'],['imparare a','учиться'],['riuscire a','суметь'],['aiutare a','помогать'],['continuare a','продолжать'],['invitare a','приглашать']]],
+ ['Время',[['a che ora?','во сколько?'],['a mezzogiorno','в полдень'],['a Natale','на Рождество'],['a dieci anni','в десять лет']]]
+]},
+{p:'in',lead:'где? куда? (во внутрь) · страны, регионы, транспорт',items:[
+ ['Страны, регионы, континенты, большие острова',[['in Polonia','в Польше'],['in Italia','в Италии'],['in Europa','в Европе'],['in Toscana','в Тоскане'],['in Sicilia','на Сицилии']]],
+ ['Транспорт',[['in macchina','на машине'],['in treno','на поезде'],['in autobus','на автобусе'],['in bicicletta','на велосипеде'],['in aereo','на самолёте']]],
+ ['Улицы и площади',[['in via Roma','на улице Рим'],['in piazza','на площади']]],
+ ['Помещения и места',[['in ufficio','в офисе'],['in cucina','на кухне'],['in banca','в банке'],['in farmacia','в аптеке'],['in centro','в центре'],['in ospedale','в больнице']]],
+ ['Времена года',[['in estate','летом'],['in inverno','зимой']]],
+ ['Устойчивые сочетания',[['in vacanza','в отпуске'],['in ritardo','с опозданием'],['in fretta','в спешке'],['in pensione','на пенсии']]],
+ ['Язык и срок',[['in italiano','по-итальянски'],['in un\'ora','за час']]]
+]},
+{p:'di',lead:'кого? чего? · о чём? · происхождение · материал',items:[
+ ['Чей?',[['la macchina di mio fratello','машина моего брата']]],
+ ['Происхождение (ESSERE + DI)',[['sono di Kiev','я из Киева'],['Piotr è di Cracovia','Пётр из Кракова']]],
+ ['Материал (без артикля!)',[['di lana','шерстяной'],['di cotone','хлопковый'],['di legno','деревянный']]],
+ ['Содержимое и количество',[['un chilo di pane','килограмм хлеба'],['un bicchiere di vino','бокал вина'],['una tazza di tè','чашка чая']]],
+ ['О чём? О ком?',[['parlare di lavoro','говорить о работе'],['un libro di storia','книга по истории']]],
+ ['После глаголов (+ инфинитив)',[['finire di','заканчивать'],['smettere di','бросать'],['decidere di','решать'],['dimenticare di','забывать'],['cercare di','стараться'],['sperare di','надеяться'],['avere bisogno di','нуждаться'],['avere paura di','бояться']]],
+ ['Время суток и сравнение',[['di notte / di giorno','ночью / днём'],['più alto di me','выше меня']]]
+]},
+{p:'da',lead:'к кому? у кого? · откуда? · назначение · с каких пор',items:[
+ ['К кому? У кого? (про людей)',[['vado da Marco','иду к Марко'],['da mia suocera','к свекрови'],['vieni da me?','придёшь ко мне?']]],
+ ['Откуда?',[['parte da Gdansk','отправляется из Гданьска'],['vengo da Milano','я приехал из Милана']]],
+ ['Назначение (для чего)',[['macchina da cucire','швейная машинка'],['ferro da stiro','утюг'],['tazza da tè','чайная чашка'],['camera da letto','спальня']]],
+ ['DA + инфинитив',[['qualcosa da bere','что-нибудь выпить'],['molto da fare','много дел'],['niente da fare','делать нечего']]],
+ ['С какого момента (действие продолжается)',[['studio da settembre','учу с сентября'],['lavoro da due anni','работаю два года'],['ti aspetto da un\'ora','жду тебя уже час']]],
+ ['Возраст и роль',[['da bambino','в детстве'],['da giovane','в молодости'],['da studente','будучи студентом']]]
+]}
+];
+
+/* ══════ ТРЕНАЖЁР: предложения. [правило, текст с {ответом}, перевод] ══════ */
+const S=[
+// ── A ──
+['a-city','Domani andiamo {a} Varsavia.','Завтра мы едем в Варшаву.'],
+['a-city','Mia sorella è {a} Milano per lavoro.','Моя сестра в Милане по работе.'],
+['a-city','Mio fratello è nato {a} Torino.','Мой брат родился в Турине.'],
+['a-city','Il mio collega lavora {a} Danzica.','Мой коллега работает в Гданьске.'],
+['a-city','Abito {a} Gdansk da tre anni.','Я живу в Гданьске три года.'],
+['a-city','Quest\'estate andiamo {a} Capri.','Этим летом мы едем на Капри.'],
+['a-city','Siamo arrivati {a} Firenze alle otto.','Мы приехали во Флоренцию в восемь.'],
+['a-city','Vivo {a} Roma da dieci anni.','Я живу в Риме десять лет.'],
+['a-place','Stasera restiamo {a} casa.','Сегодня вечером мы остаёмся дома.'],
+['a-place','Mio figlio va {a} scuola alle otto.','Мой сын идёт в школу в восемь.'],
+['a-place','Il bambino è già {a} letto.','Ребёнок уже в постели.'],
+['a-place','Stasera andiamo {a} teatro.','Сегодня вечером мы идём в театр.'],
+['a-place','Ragazzi, è pronto! Venite {a} tavola!','Ребята, готово! Идите к столу!'],
+['a-place','Torno {a} casa alle sei.','Я возвращаюсь домой в шесть.'],
+['a-way','Oggi non prendo la macchina: vado {a} piedi.','Сегодня я не беру машину: иду пешком.'],
+['a-way','Scrivo {a} mano, non al computer.','Я пишу от руки, а не на компьютере.'],
+['a-way','Facciamo una passeggiata {a} cavallo.','Мы едем кататься верхом.'],
+['a-way','Questo pane è fatto {a} mano.','Этот хлеб сделан вручную.'],
+['a-who','Telefono {a} mia suocera di sera.','Я звоню свекрови вечером.'],
+['a-who','Ho scritto {a} mio fratello.','Я написал брату.'],
+['a-who','Ho dato il libro {a} Marco.','Я отдал книгу Марко.'],
+['a-who','Chiedo aiuto {a} un collega.','Я прошу помощи у коллеги.'],
+['a-who','Scrivo {a} mia sorella ogni settimana.','Я пишу сестре каждую неделю.'],
+['a-sport','Mio figlio gioca {a} calcio da due anni.','Мой сын играет в футбол два года.'],
+['a-sport','La sera giochiamo {a} carte.','По вечерам мы играем в карты.'],
+['a-sport','Mia moglie gioca {a} tennis il sabato.','Моя жена играет в теннис по субботам.'],
+['a-sport','Domenica giochiamo {a} un gioco da tavolo.','В воскресенье мы играем в настольную игру.'],
+['a-verb','Ho cominciato {a} studiare italiano due mesi fa.','Я начал учить итальянский два месяца назад.'],
+['a-verb','Mio figlio sta imparando {a} leggere in polacco.','Мой сын учится читать по-польски.'],
+['a-verb','Non riesco {a} dormire.','Я не могу уснуть.'],
+['a-verb','Mia moglie mi aiuta {a} cucinare.','Жена помогает мне готовить.'],
+['a-verb','Continuo {a} imparare nuove parole ogni giorno.','Я продолжаю учить новые слова каждый день.'],
+['a-verb','Ho invitato Marco {a} cena.','Я пригласил Марко на ужин.'],
+['a-verb','Mio figlio è bravo {a} disegnare.','Мой сын хорошо рисует.'],
+['a-verb','Domani vado {a} trovare mia madre.','Завтра я иду навестить маму.'],
+['a-verb','Il piccolo resta in albergo {a} guardare la TV.','Малой остаётся в гостинице смотреть телевизор.'],
+['a-time','Pranziamo sempre {a} mezzogiorno.','Мы всегда обедаем в полдень.'],
+['a-time','{A} che ora ti svegli di solito?','Во сколько ты обычно просыпаешься?'],
+['a-time','{A} Natale mangiamo con tutta la famiglia.','На Рождество мы едим всей семьёй.'],
+['a-time','{A} Pasqua andiamo da mia suocera.','На Пасху мы едем к свекрови.'],
+['a-time','Siamo arrivati {a} mezzanotte, molto stanchi.','Мы приехали в полночь, очень уставшие.'],
+['a-time','Ho imparato a nuotare {a} dieci anni.','Я научился плавать в десять лет.'],
+// ── IN ──
+['in-country','Viviamo {in} Polonia da tre anni.','Мы живём в Польше три года.'],
+['in-country','L\'anno scorso siamo stati {in} Italia.','В прошлом году мы были в Италии.'],
+['in-country','Mio fratello vive {in} Germania.','Мой брат живёт в Германии.'],
+['in-country','Sono di Kiev, ma abito {in} Polonia.','Я из Киева, но живу в Польше.'],
+['in-country','La mia amica abita {in} Sicilia.','Моя подруга живёт на Сицилии.'],
+['in-country','Quest\'estate andiamo {in} Spagna.','Этим летом мы едем в Испанию.'],
+['in-country','Firenze è {in} Toscana.','Флоренция находится в Тоскане.'],
+['in-country','Zakopane si trova {in} Polonia, vicino alle montagne.','Закопане находится в Польше, рядом с горами.'],
+['in-transp','Vado al lavoro {in} autobus.','Я езжу на работу на автобусе.'],
+['in-transp','Siamo arrivati a Roma {in} aereo.','Мы прилетели в Рим на самолёте.'],
+['in-transp','Domani vado {in} bicicletta.','Завтра я поеду на велосипеде.'],
+['in-transp','Venerdì sera siamo partiti {in} macchina.','В пятницу вечером мы выехали на машине.'],
+['in-transp','Siamo andati a Capri {in} nave.','Мы поехали на Капри на корабле.'],
+['in-transp','Vado al centro {in} metropolitana.','Я еду в центр на метро.'],
+['in-transp','Da Varsavia a Gdansk andiamo {in} treno.','Из Варшавы в Гданьск мы едем на поезде.'],
+['in-street','Marco abita {in} via Roma.','Марко живёт на улице Рим.'],
+['in-street','Ogni mattina vado {in} piazza della Signoria.','Каждое утро я иду на площадь Синьории.'],
+['in-street','Il mercato è {in} piazza.','Рынок на площади.'],
+['in-street','Il bar è {in} via Garibaldi, vicino alla stazione.','Бар находится на улице Гарибальди, рядом с вокзалом.'],
+['in-place','Mia moglie lavora {in} ufficio.','Моя жена работает в офисе.'],
+['in-place','Compro il pane {in} panetteria.','Я покупаю хлеб в пекарне.'],
+['in-place','Devo prelevare dei soldi: vado {in} banca.','Мне нужно снять деньги: иду в банк.'],
+['in-place','Ho mal di testa: passo {in} farmacia.','У меня болит голова: зайду в аптеку.'],
+['in-place','Mia moglie fa yoga {in} palestra.','Моя жена занимается йогой в спортзале.'],
+['in-place','Preparo la cena {in} cucina.','Я готовлю ужин на кухне.'],
+['in-place','Domani incontro un amico {in} centro.','Завтра я встречаюсь с другом в центре.'],
+['in-place','Mio nonno è {in} ospedale.','Мой дедушка в больнице.'],
+['in-place','Mi lavo i denti {in} bagno.','Я чищу зубы в ванной.'],
+['in-place','Porto la macchina {in} officina.','Я отвожу машину в автосервис.'],
+['in-place','Mangiamo {in} un piccolo ristorante.','Мы едим в маленьком ресторане.'],
+['in-season','{In} estate fa molto caldo.','Летом очень жарко.'],
+['in-season','{In} inverno a Gdansk nevica spesso.','Зимой в Гданьске часто идёт снег.'],
+['in-season','{In} autunno piove spesso.','Осенью часто идёт дождь.'],
+['in-season','{In} primavera il parco è bellissimo.','Весной парк очень красивый.'],
+['in-fixed','Quest\'estate andiamo {in} vacanza.','Этим летом мы едем в отпуск.'],
+['in-fixed','Scusa, sono {in} ritardo!','Прости, я опаздываю!'],
+['in-fixed','Mio nonno è {in} pensione da un anno.','Мой дедушка на пенсии уже год.'],
+['in-fixed','Faccio colazione {in} fretta.','Я завтракаю в спешке.'],
+['in-fixed','Il treno è {in} ritardo.','Поезд опаздывает.'],
+['in-fixed','Mia moglie è {in} viaggio per lavoro.','Моя жена в командировке.'],
+['in-lang','Parlo {in} italiano con mia moglie.','Я говорю с женой по-итальянски.'],
+['in-lang','Mio figlio legge {in} polacco.','Мой сын читает по-польски.'],
+['in-lang','Scrivo a mio fratello {in} russo.','Я пишу брату по-русски.'],
+['in-dur','Faccio una pizza {in} un\'ora.','Я делаю пиццу за час.'],
+['in-dur','Ho fatto tutto {in} cinque minuti.','Я сделал всё за пять минут.'],
+['in-adj','Mio figlio è bravo {in} matematica.','Мой сын силён в математике.'],
+['in-adj','Abbiamo molta fiducia {in} te.','Мы очень доверяем тебе.'],
+// ── DI ──
+['di-poss','Questa è la macchina {di} mio fratello.','Это машина моего брата.'],
+['di-poss','Il cellulare {di} mia moglie è sul tavolo.','Телефон моей жены лежит на столе.'],
+['di-poss','La casa {di} Marco è molto grande.','Дом Марко очень большой.'],
+['di-poss','Di chi è questa borsa? È {di} mia moglie.','Чья эта сумка? Моей жены.'],
+['di-poss','Il libro {di} mio figlio è sul divano.','Книга моего сына на диване.'],
+['di-orig','Il mio vicino è {di} Napoli.','Мой сосед из Неаполя.'],
+['di-orig','Sono {di} Kiev, ma vivo in Polonia.','Я из Киева, но живу в Польше.'],
+['di-orig','Il mio collega Piotr è {di} Cracovia.','Мой коллега Пётр родом из Кракова.'],
+['di-orig','{Di} dove sei? Sono di Kharkiv.','Откуда ты родом? Я из Харькова.'],
+['di-mat','Questa sciarpa è {di} lana.','Этот шарф шерстяной.'],
+['di-mat','Questa camicia è {di} cotone.','Эта рубашка хлопковая.'],
+['di-mat','Il tavolo della cucina è {di} legno.','Кухонный стол деревянный.'],
+['di-cont','Ho comprato un chilo {di} pane.','Я купил килограмм хлеба.'],
+['di-cont','Prendo una fetta {di} torta, grazie.','Мне кусочек торта, спасибо.'],
+['di-cont','Abbiamo bevuto un bicchiere {di} vino.','Мы выпили бокал вина.'],
+['di-cont','Ho sete: mi dai una tazza {di} tè?','Хочу пить: дашь чашку чая?'],
+['di-cont','Un pezzo {di} formaggio, per favore.','Кусочек сыра, пожалуйста.'],
+['di-cont','Ho mangiato mezza scatola {di} biscotti.','Я съел полкоробки печенья.'],
+['di-cont','Mi serve un litro {di} latte.','Мне нужен литр молока.'],
+['di-cont','Un vasetto {di} miele, per favore.','Баночку мёда, пожалуйста.'],
+['di-cont','Compro un pacco {di} pasta.','Я покупаю пачку пасты.'],
+['di-about','Con i colleghi parliamo sempre {di} lavoro.','С коллегами мы всегда говорим о работе.'],
+['di-about','Ieri abbiamo parlato {di} vacanze.','Вчера мы говорили об отпуске.'],
+['di-about','Abbiamo parlato {di} calcio.','Мы поговорили о футболе.'],
+['di-about','Leggo un libro {di} storia.','Я читаю книгу по истории.'],
+['di-verb','Ho dimenticato {di} comprare il latte.','Я забыл купить молоко.'],
+['di-verb','Ho finito {di} lavorare all\'una.','Я закончил работать в час.'],
+['di-verb','Mio figlio ha bisogno {di} un quaderno nuovo.','Моему сыну нужна новая тетрадь.'],
+['di-verb','Abbiamo deciso {di} andare in Italia.','Мы решили поехать в Италию.'],
+['di-verb','Il mio collega ha smesso {di} fumare.','Мой коллега бросил курить.'],
+['di-verb','Cerco {di} parlare italiano ogni giorno.','Я стараюсь говорить по-итальянски каждый день.'],
+['di-verb','Spero {di} vedere presto il mare.','Надеюсь скоро увидеть море.'],
+['di-verb','Mio figlio ha paura {di} restare solo al buio.','Мой сын боится остаться один в темноте.'],
+['di-verb','Ho voglia {di} una pizza.','Мне хочется пиццы.'],
+['di-verb','Mio figlio sogna {di} diventare un calciatore.','Мой сын мечтает стать футболистом.'],
+['di-verb','Non vedo l\'ora {di} partire!','Не могу дождаться отъезда!'],
+['di-time','{Di} notte dormo poco.','Ночью я мало сплю.'],
+['di-time','{Di} sera guardiamo sempre un film.','По вечерам мы всегда смотрим фильм.'],
+['di-time','{Di} pomeriggio mio figlio gioca a calcio.','После обеда мой сын играет в футбол.'],
+['di-comp','Mio figlio è più alto {di} me.','Мой сын выше меня.'],
+['di-comp','Questo treno è più veloce {di} un\'auto.','Этот поезд быстрее машины.'],
+['di-comp','Marco è più giovane {di} Luca.','Марко моложе Луки.'],
+// ── DA ──
+['da-who','Stasera andiamo {da} Marco per cena.','Сегодня вечером мы идём к Марко на ужин.'],
+['da-who','Domani vado {da} mia suocera.','Завтра я иду к свекрови.'],
+['da-who','Sabato abbiamo cenato {da} amici.','В субботу мы ужинали у друзей.'],
+['da-who','Vieni {da} me?','Придёшь ко мне?'],
+['da-who','Devo andare {da} un amico.','Мне нужно зайти к другу.'],
+['da-from','Il treno parte {da} Gdansk alle otto.','Поезд отправляется из Гданьска в восемь.'],
+['da-from','Questo pacco arriva {da} Milano.','Эта посылка пришла из Милана.'],
+['da-from','Vengo {da} Varsavia.','Я приехал из Варшавы.'],
+['da-from','Mio figlio è tornato {da} scuola alle due.','Мой сын вернулся из школы в два.'],
+['da-from','{Da} dove vieni?','Откуда ты приехал?'],
+['da-from','Sono lontano {da} casa.','Я далеко от дома.'],
+['da-purp','Mia moglie ha comprato una macchina {da} cucire.','Моя жена купила швейную машинку.'],
+['da-purp','Ho bisogno di un ferro {da} stiro.','Мне нужен утюг.'],
+['da-purp','Hai qualcosa {da} bere?','У тебя есть что-нибудь выпить?'],
+['da-purp','Non ho niente {da} mettere per la festa!','Мне нечего надеть на вечеринку!'],
+['da-purp','Dove sono i bicchieri {da} vino?','Где бокалы для вина?'],
+['da-purp','Ho comprato sei tazze {da} tè per la cucina.','Я купил шесть чайных чашек для кухни.'],
+['da-purp','Il costume {da} bagno è nella borsa.','Купальник в сумке.'],
+['da-purp','La camera {da} letto è piccola.','Спальня маленькая.'],
+['da-purp','Hai visto le mie scarpe {da} ginnastica?','Ты видел мои кроссовки?'],
+['da-purp','Oggi ho molto {da} fare.','Сегодня у меня много дел.'],
+['da-since','Studio italiano {da} settembre.','Я учу итальянский с сентября.'],
+['da-since','Lavoro al panificio {da} due anni.','Я работаю в пекарне два года.'],
+['da-since','Conosco mia moglie {da} quindici anni.','Я знаю свою жену пятнадцать лет.'],
+['da-since','Ti aspetto {da} un\'ora!','Я жду тебя уже час!'],
+['da-since','Abito qui {da} tre anni.','Я живу здесь три года.'],
+['da-since','{Da} quanto tempo non vedo tuo figlio!','Как давно я не видел твоего сына!'],
+['da-role','{Da} bambino giocavo sempre a calcio.','В детстве я всегда играл в футбол.'],
+['da-role','{Da} giovane facevo molto sport.','В молодости я много занимался спортом.'],
+['da-role','Ho conosciuto mia moglie {da} studente.','Я познакомился с женой, когда был студентом.']
+];
+
+/* ══════ БАНК ПРЕДЛОЖЕНИЙ ══════ */
+const ITEMS=S.map((r,i)=>{const m=/\{([^}]+)\}/.exec(r[1]);return{i,tag:r[0],p:r[0].split('-')[0],txt:r[1],ru:r[2],ans:m[1].toLowerCase(),pre:r[1].slice(0,m.index),post:r[1].slice(m.index+m[0].length)};});
+const ORDER=['a','in','di','da'];
+const FAM={all:['a','in','di','da'],ain:['a','in'],dida:['di','da']};
+const SETLBL={all:'Все четыре',ain:'A / IN',dida:'DI / DA'};
+function cap(w,it){return it.pre===''?w.charAt(0).toUpperCase()+w.slice(1):w;}
+function blankHTML(it){return esc(it.pre)+'<span class="blank">___</span>'+esc(it.post);}
+function filledHTML(it,prep,cls){const c=PREPS[prep].c;return esc(it.pre)+`<b class="${cls||'hl'}" style="${cls==='bad'?'':'color:'+c}">${esc(cap(prep,it))}</b>`+esc(it.post);}
+function plain(it,prep){return it.pre+cap(prep,it)+it.post;}
+function inSetOf(set,it){return set==='all'||(set==='ain'&&(it.p==='a'||it.p==='in'))||(set==='dida'&&(it.p==='di'||it.p==='da'));}
+function setChips(id,cur,fn){document.getElementById(id).innerHTML=Object.keys(SETLBL).map(k=>`<button class="fchip ${k===cur?'on':''}" onclick="${fn}('${k}')">${SETLBL[k]}</button>`).join('');}
+
+/* ══════ ОЗВУЧКА ══════ */
+let ttsKey=localStorage.getItem('it_tts_key')||'';
+let ttsVoice=localStorage.getItem('it_tts_voice')||'it-IT-Neural2-A';
+if(/Wavenet|Standard/i.test(ttsVoice)){ttsVoice='it-IT-Neural2-A';localStorage.setItem('it_tts_voice',ttsVoice);}
+const cache={};let curAudio=null;
+async function gtts(t){if(cache[t])return cache[t];const body={input:{text:t},voice:{languageCode:'it-IT',name:ttsVoice},audioConfig:{audioEncoding:'MP3',speakingRate:0.96,pitch:0,effectsProfileId:['headphone-class-device']}};const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${ttsKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'err');}const d=await r.json();cache[t]=d.audioContent;return d.audioContent;}
+function bSpeak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.95;u.pitch=1.0;const vs=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));const v=vs.find(x=>/google|natural|neural|premium/i.test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+async function speak(t){t=(t||'').replace(/\s+\/\s+/g,', ').replace(/…/g,'');if(curAudio){curAudio.pause();curAudio=null;}try{if(ttsKey){const b=await gtts(t);const a=new Audio('data:audio/mp3;base64,'+b);curAudio=a;a.play();}else bSpeak(t);}catch(e){setStatus('❌ '+e.message,'err');bSpeak(t);}}
+function connectKey(){const k=document.getElementById('key').value.trim();if(!k){setStatus('Введи ключ','err');return;}setStatus('⏳...','');ttsKey=k;delete cache['ciao'];gtts('ciao').then(b=>{localStorage.setItem('it_tts_key',k);markConn();setStatus('✅ Подключено','ok');new Audio('data:audio/mp3;base64,'+b).play();}).catch(e=>{ttsKey='';setStatus('❌ '+e.message,'err');});}
+function markConn(){document.getElementById('dot').classList.add('on');document.getElementById('clr').style.display='block';document.getElementById('hint').style.display='none';document.getElementById('key').style.display='none';document.querySelector('.btn-c').style.display='none';}
+function clearKey(){ttsKey='';localStorage.removeItem('it_tts_key');location.reload();}
+function setStatus(m,t){const e=document.getElementById('st');e.textContent=m;e.className=t;}
+
+/* ══════ УТИЛИТЫ ══════ */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sp(t){return (t||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove('show'),1700);}
+function tab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.nav .nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(id==='train'&&!deckBuilt)resetT();if(id==='test'&&!testBuilt)buildTest();}
+
+/* ══════ ПРАВИЛА ══════ */
+function renderRules(){
+  document.getElementById('rulesbody').innerHTML=RULES.map(r=>{
+    const P=PREPS[r.p];
+    return `<div class="pc" style="--pc:${P.c}"><div class="pc-head"><div class="pn">${P.n}</div><div class="pq">${esc(r.lead)}</div></div><div class="pc-body">`+
+      r.items.map(it=>`<div class="rl"><h4>${esc(it[0])}</h4><div class="exs">`+it[1].map(e=>`<span class="ex" onclick="speak('${sp(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></span>`).join('')+`</div></div>`).join('')+
+      `</div></div>`;
+  }).join('');
+}
+
+/* ══════ ПРИМЕРЫ ══════ */
+let exF='all';
+function renderEx(){
+  document.getElementById('exfilt').innerHTML=['all'].concat(ORDER).map(k=>`<button class="fchip ${k===exF?'on':''}" onclick="exF='${k}';renderEx()" ${k!=='all'?`style="${k===exF?'':'border-color:'+PREPS[k].c+';color:'+PREPS[k].c}"`:''}>${k==='all'?'Все':PREPS[k].n}</button>`).join('');
+  const q=(document.getElementById('exsearch').value||'').toLowerCase().trim();
+  let html='',n=0;
+  ORDER.forEach(p=>{
+    if(exF!=='all'&&exF!==p)return;
+    const tags=Object.keys(TAGS).filter(t=>t.split('-')[0]===p);
+    let ph='';
+    tags.forEach(t=>{
+      const list=ITEMS.filter(it=>it.tag===t&&(!q||plain(it,it.ans).toLowerCase().includes(q)||it.ru.toLowerCase().includes(q)));
+      if(!list.length)return;
+      n+=list.length;
+      ph+=`<div class="catlbl"><span class="pill" style="background:${PREPS[p].c}">${PREPS[p].n}</span>${esc(TAGS[t].name)} <span class="cnt">${list.length}</span></div><div class="note" style="margin-bottom:8px">${TAGS[t].rule}</div>`;
+      list.forEach(it=>{ph+=`<div class="idiom" onclick="speak('${sp(plain(it,it.ans))}')"><div class="body"><div class="ph" style="font-weight:600;font-size:.98rem;color:var(--txt)">${filledHTML(it,it.ans)}</div><div class="ru">${esc(it.ru)}</div></div><button class="spk">🔊</button></div>`;});
+    });
+    html+=ph;
+  });
+  document.getElementById('exlist').innerHTML=html||'<div class="note">Ничего не найдено.</div>';
+  document.getElementById('excnt').textContent='('+n+')';
+}
+
+/* ══════ ТРЕНАЖЁР ══════ */
+let tm='fill',curSet='all',deck=[],cur=null,okN=0,totN=0,streak=0,locked=false,deckBuilt=false,roundSize=0,advT=null;
+function buildDeck(){deck=shuffle(ITEMS.filter(it=>inSetOf(curSet,it)));roundSize=deck.length;deckBuilt=true;}
+function updProg(){document.getElementById('ok').textContent=okN;document.getElementById('tot').textContent=totN;document.getElementById('fill').style.width=(roundSize?okN/roundSize*100:0)+'%';document.getElementById('streak').textContent=streak>=3?'🔥 '+streak:'';}
+function setTM(m,b){tm=m;document.querySelectorAll('#trmodes .nb').forEach(x=>x.classList.remove('on'));b.classList.add('on');resetT();}
+function setSetT(k){curSet=k;resetT();}
+function resetT(){clearTimeout(advT);okN=0;totN=0;streak=0;setChips('trset',curSet,'setSetT');buildDeck();updProg();nextT();}
+function nextT(){clearTimeout(advT);if(!deckBuilt)buildDeck();if(!deck.length){showEnd();return;}cur=deck.pop();locked=false;renderCard();}
+function showEnd(){const pct=totN?Math.round(okN/totN*100):0;document.getElementById('card').innerHTML=`<div class="sumcard"><div class="big">${okN} / ${totN}</div><div style="color:var(--muted);margin:6px 0 12px">Раунд закончен · ${pct}% верно</div><button class="bigbtn" onclick="resetT()">↺ Ещё раунд</button></div>`;}
+function whyOpts(it){
+  const same=Object.keys(TAGS).filter(t=>t!==it.tag&&t.split('-')[0]===it.p);
+  const other=Object.keys(TAGS).filter(t=>t.split('-')[0]!==it.p);
+  const picks=shuffle(same).slice(0,2).concat(shuffle(other).slice(0,1));
+  return shuffle([it.tag].concat(picks));
+}
+function renderCard(){
+  const it=cur,card=document.getElementById('card');
+  let cue='',body='',opts=[],label='',cls='opt p',wrong=null;
+  if(tm==='fill'){label='вставь предлог';body=blankHTML(it);opts=FAM[curSet];}
+  else if(tm==='ru'){label='по переводу';cue=esc(it.ru);body=blankHTML(it);opts=FAM[curSet];}
+  else if(tm==='audio'){label='на слух';cue='Послушай предложение и выбери предлог';body=blankHTML(it);opts=FAM[curSet];setTimeout(()=>speak(plain(it,it.ans)),120);}
+  else if(tm==='err'){label='найди ошибку';cue='В предложении ошибка. Какой предлог правильный?';const o=FAM.all.filter(x=>x!==it.ans);wrong=o[Math.floor(Math.random()*o.length)];body=filledHTML(it,wrong,'bad');opts=FAM.all.filter(x=>x!==wrong);}
+  else{label='почему?';cue='Почему здесь именно этот предлог?';body=filledHTML(it,it.ans);opts=whyOpts(it);cls='opt long';}
+  const btns=opts.map(k=>`<button class="${cls}" data-k="${k}" onclick="ansT('${k}')">${tm==='why'?esc(TAGS[k].name):PREPS[k].n}</button>`).join('');
+  card.innerHTML=`<span class="tag">${label}</span>${cue?`<div class="cue">${cue}</div>`:''}<div class="big-q sm">${body}</div>${tm==='audio'?`<div style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="speak('${sp(plain(it,it.ans))}')">🔊 ещё раз</button></div>`:''}<div class="${tm==='why'?'opts':'optrow'}">${btns}</div><div id="fb"></div>`;
+}
+function ansT(k){
+  if(locked)return;locked=true;
+  const it=cur,key=tm==='why'?it.tag:it.ans,ok=k===key;
+  totN++;if(ok){okN++;streak++;}else streak=0;updProg();
+  document.querySelectorAll('#card [data-k]').forEach(b=>{if(b.dataset.k===key)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
+  const T=TAGS[it.tag];
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><div class="fh">${ok?'✓ Верно':'✗ Не совсем'} — ${esc(tm==='why'?T.name:PREPS[it.ans].n)}</div><div class="fs">${filledHTML(it,it.ans)}</div><div class="fru">${esc(it.ru)}</div><div class="frule">${T.rule}</div></div><div style="text-align:center"><button class="bigbtn" onclick="nextT()">Дальше →</button></div>`;
+  if(tm!=='audio')speak(plain(it,it.ans));
+  if(ok)advT=setTimeout(()=>{if(cur===it)nextT();},2600);
+}
+
+/* ══════ ТЕСТ ══════ */
+let tSet='all',tCnt=10,TQ=[],tDone={},tOk=0,testBuilt=false;
+function setTSet(k){tSet=k;buildTest();}
+function setTCnt(k){tCnt=k;buildTest();}
+function buildTest(){
+  testBuilt=true;tDone={};tOk=0;
+  setChips('tset',tSet,'setTSet');
+  document.getElementById('tcnt').innerHTML=[10,20,40,'all'].map(c=>`<button class="fchip ${c===tCnt?'on':''}" onclick="setTCnt(${typeof c==='number'?c:"'all'"})">${c==='all'?'Все':c+' вопросов'}</button>`).join('');
+  const pool=shuffle(ITEMS.filter(it=>inSetOf(tSet,it)));
+  TQ=tCnt==='all'?pool:pool.slice(0,tCnt);
+  document.getElementById('ttot').textContent=TQ.length;
+  document.getElementById('testbody').innerHTML=TQ.map((it,i)=>`<div class="q" id="q${i}"><div class="qt"><span class="qn">${i+1}.</span>${blankHTML(it)}</div><div class="qru">${esc(it.ru)}</div><div class="qopts">${FAM[tSet].map(k=>`<button class="qo" data-k="${k}" onclick="tAns(${i},'${k}')">${PREPS[k].n}</button>`).join('')}</div><div class="qexp" id="e${i}"></div></div>`).join('');
+  document.getElementById('tsum').innerHTML='';
+  tProg();
+}
+function tProg(){document.getElementById('tok').textContent=tOk;document.getElementById('tfill').style.width=(TQ.length?tOk/TQ.length*100:0)+'%';}
+function tAns(i,k){
+  if(tDone[i]!==undefined)return;
+  const it=TQ[i],ok=k===it.ans;tDone[i]=ok;if(ok)tOk++;
+  const box=document.getElementById('q'+i);box.classList.toggle('ok',ok);
+  box.querySelectorAll('.qo').forEach(b=>{if(b.dataset.k===it.ans)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no');});
+  const e=document.getElementById('e'+i);e.className='qexp '+(ok?'ok':'no');
+  e.innerHTML=`<b class="k">${ok?'✓':'✗'} ${filledHTML(it,it.ans)}</b><br>${TAGS[it.tag].rule}`;
+  speak(plain(it,it.ans));
+  tProg();
+  if(Object.keys(tDone).length===TQ.length)tFinish();
+}
+function tFinish(){
+  const pct=Math.round(tOk/TQ.length*100);
+  const bad=TQ.map((it,i)=>({it,i})).filter(x=>!tDone[x.i]);
+  document.getElementById('tsum').innerHTML=`<div class="card2c sumcard"><div class="big">${tOk} / ${TQ.length}</div><div style="color:var(--muted)">${pct}% верно${pct===100?' · 🎉 без ошибок':''}</div>${bad.length?`<div class="ml"><b style="color:var(--oro)">Над чем поработать:</b>`+bad.map(x=>`<div><span class="pill" style="background:${PREPS[x.it.p].c}">${PREPS[x.it.p].n}</span>${filledHTML(x.it,x.it.ans)}<br><span style="color:var(--muted)">${esc(TAGS[x.it.tag].name)}</span></div>`).join('')+`</div>`:''}</div>`;
+  document.getElementById('tsum').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ══════ СТАРТ ══════ */
+renderRules();renderEx();setChips('trset',curSet,'setSetT');
+if(ttsKey)markConn();
+</script>
+</body>
+</html>
