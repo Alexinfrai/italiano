@@ -98,8 +98,8 @@ header h1{margin:0;font-size:22px;font-weight:800}
 .cap{font-size:20px;line-height:1;color:var(--mut);letter-spacing:-2px}
 .plate.turn .who::after{content:"ходит";font-size:12px;font-weight:600;background:var(--acc);color:#2b1d00;padding:2px 8px;border-radius:20px}
 #wrap{position:relative;width:min(100%,calc(100svh - 190px));min-width:280px;margin:0 auto;padding:10px;border-radius:12px;background:#5b3a1e;box-shadow:0 14px 36px rgba(0,0,0,.28)}
-#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.sq{position:relative;border:0;padding:0;margin:0;display:grid;place-items:center;background:var(--lt);font-size:min(9.2vw,60px);line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;container-type:inline-size;border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sq{position:relative;border:0;padding:0;margin:0;display:grid;place-items:center;min-height:0;overflow:hidden;-webkit-tap-highlight-color:transparent;background:var(--lt);font-size:min(9.2vw,60px);font-size:9.6cqw;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
 .sq.d{background:var(--dk)}
 .sq.last{box-shadow:inset 0 0 0 999px rgba(217,165,33,.38)}
 .sq.sel{box-shadow:inset 0 0 0 999px var(--sel)}
@@ -128,7 +128,8 @@ aside{display:flex;flex-direction:column;gap:14px}
 #moves .cur{background:var(--sel);border-radius:4px;padding:0 4px}
 #acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #acts .btn{padding:0 10px}
-@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:12px}#wrap{width:min(100%,560px)}.sq{font-size:min(10.4vw,60px)}}
+@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:12px}#wrap{width:min(100%,560px)}}
+@media(max-width:600px){#game{padding:8px 4px 32px}#wrap{padding:4px;border-radius:8px;min-width:0}.plate{padding:6px 6px}header{padding:10px 12px}header h1{font-size:19px}.co{font-size:9px}}
 </style>
 <section id="game">
   <div>
@@ -2042,6 +2043,7 @@ function render(){
   else if(!online()&&!S.moves.length&&role==='host'){big='Ждём соперника';sub='Отправьте ссылку или код '+code+'. Не закрывайте эту страницу.'}
   else{big=turn===me?'Ваш ход':'Ход соперника';sub=(game.in_check()?'Шах! ':'')+'Вы играете '+(me==='w'?'белыми':'чёрными')+'.'+(online()?'':' Соперник не в сети — ход отправится, когда он вернётся.')}
   $('stBig').textContent=big;$('stSub').textContent=sub;
+  $('shareRow').style.display=!local&&role==='host'&&!online()&&!S.moves.length?'flex':'none';
   const offerToMe=!res&&!local&&S.drawOffer&&S.drawOffer!==me;
   $('offer').style.display=offerToMe?'flex':'none';
   if(offerToMe)$('stSub').textContent='Соперник предлагает ничью.';
@@ -2053,7 +2055,7 @@ function render(){
   const cnt={w:{p:8,n:2,b:2,r:2,q:1},b:{p:8,n:2,b:2,r:2,q:1}};
   for(const row of game.board())for(const s of row)if(s&&s.type!=='k')cnt[s.color][s.type]--;
   const capOf=c=>['q','r','b','n','p'].map(t=>G[t].repeat(Math.max(0,cnt[c][t]))).join('');
-  const plate=c=>`<span class="who"><span class="dot ${c}"></span>${local?CN[c]:(c===me?'Вы':'Соперник')} · ${CN[c].toLowerCase()}</span><span class="cap">${capOf(c==='w'?'b':'w')}</span>`;
+  const plate=c=>`<span class="who"><span class="dot ${c}"></span>${local?CN[c]:(c===me?'Вы':'Соперник')+' · '+CN[c].toLowerCase()}</span><span class="cap">${capOf(c==='w'?'b':'w')}</span>`;
   const top=bottom==='w'?'b':'w';
   $('topPl').innerHTML=plate(top);$('botPl').innerHTML=plate(bottom);
   $('topPl').classList.toggle('turn',!res&&turn===top);$('botPl').classList.toggle('turn',!res&&turn===bottom);
