@@ -1912,6 +1912,12 @@ if (typeof define !== 'undefined')
 const $=id=>document.getElementById(id);
 const G={'k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'};
 const VS='︎',PREFIX='alexchess-v1-';
+/* TURN: вставьте сюда адрес из панели Metered (…/api/v1/turn/credentials?apiKey=…), чтобы соединение шло и через строгие сети */
+const TURN_URL='';
+const BASE_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+let iceServers=BASE_ICE,iceReady=null,fails=0,openT=null;
+function loadIce(){if(iceReady)return iceReady;iceReady=TURN_URL?fetch(TURN_URL).then(r=>r.json()).then(x=>{if(Array.isArray(x)&&x.length)iceServers=[...x,...BASE_ICE]}).catch(()=>{}):Promise.resolve();return iceReady}
+const mkPeer=id=>id?new Peer(id,{config:{iceServers}}):new Peer({config:{iceServers}});
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CN={w:'Белые',b:'Чёрные'};
 let code=null,role=null,local=false,S=null,peer=null,conn=null,flip=false,sel=null,pending=null,lastSeen=0,retryT=null,pingT=null,closed=false;
@@ -1931,12 +1937,15 @@ function net(cls,txt){const n=$('net');n.className=cls;n.textContent=txt}
 function shareUrl(){return location.origin+location.pathname+'?g='+code}
 function send(m){if(conn&&conn.open){try{conn.send(m)}catch(e){}}}
 function sendState(){send({t:'state',S})}
-function teardown(){closed=true;clearTimeout(retryT);clearInterval(pingT);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
+function teardown(){closed=true;clearTimeout(retryT);clearTimeout(openT);fails=0;clearInterval(pingT);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
 
 function attach(c){
   if(conn&&conn!==c){try{conn.close()}catch(e){}}
-  conn=c;
-  c.on('open',()=>{lastSeen=Date.now();net('on','Соперник в сети');sendState();render()});
+  conn=c;lastSeen=Date.now();clearTimeout(openT);
+  if(!c.open){net('wait','Соперник подключается…');
+    openT=setTimeout(()=>{if(conn===c&&!c.open){fails++;conn=null;try{c.close()}catch(e){}
+      net('off',fails>1?'Не удаётся соединиться — попробуйте Wi-Fi вместо мобильного интернета':'Соединение не установилось, пробую ещё раз…');render();if(role==='guest')retry(1500)}},15000)}
+  c.on('open',()=>{clearTimeout(openT);fails=0;lastSeen=Date.now();net('on','Соперник в сети');sendState();render()});
   c.on('data',m=>{lastSeen=Date.now();if(!m||typeof m!=='object')return;
     if(m.t==='state'&&m.S&&Array.isArray(m.S.moves)){
       if((m.S.v||0)>S.v){S=clean(m.S);save();sync()}else if((m.S.v||0)<S.v)sendState();
@@ -1948,13 +1957,14 @@ function attach(c){
 function clean(x){return{moves:x.moves.filter(m=>typeof m==='string').slice(0,600),result:x.result&&typeof x.result==='object'?{type:String(x.result.type),winner:x.result.winner==='w'||x.result.winner==='b'?x.result.winner:undefined}:null,drawOffer:x.drawOffer==='w'||x.drawOffer==='b'?x.drawOffer:null,hostColor:x.hostColor==='b'?'b':'w',v:+x.v||0}}
 function retry(ms){clearTimeout(retryT);if(closed)return;retryT=setTimeout(connect,ms)}
 
-function connect(){
+async function connect(){
   if(closed)return;
+  await loadIce();if(closed)return;
   if(typeof Peer==='undefined'){net('off','Нет связи с сервером');return retry(4000)}
   if(role==='host'){
     if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();return}
     net('wait','Подключаюсь…');
-    peer=new Peer(PREFIX+code);
+    peer=mkPeer(PREFIX+code);
     peer.on('open',()=>{if(!conn||!conn.open)net('wait','Ждём соперника')});
     peer.on('connection',c=>attach(c));
     peer.on('disconnected',()=>{if(!closed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
@@ -1967,7 +1977,7 @@ function connect(){
     const go=()=>{net('wait','Подключаюсь…');attach(peer.connect(PREFIX+code,{reliable:true}))};
     if(peer&&!peer.destroyed&&peer.open)return go();
     if(peer&&!peer.destroyed)return;
-    peer=new Peer();
+    peer=mkPeer();
     peer.on('open',go);
     peer.on('disconnected',()=>{if(!closed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
     peer.on('error',e=>{
@@ -1987,7 +1997,7 @@ function openGame(c,asHost){
   save();
   try{history.replaceState(null,'','?g='+c)}catch(e){}
   showGame();sync();connect();
-  pingT=setInterval(()=>{send({t:'ping'});if(conn&&Date.now()-lastSeen>15000){net('off','Связь пропала, переподключаюсь…');if(role==='guest'){const c=conn;conn=null;try{c.close()}catch(e){}retry(500)}}},5000);
+  pingT=setInterval(()=>{send({t:'ping'});if(conn&&conn.open&&Date.now()-lastSeen>15000){net('off','Связь пропала, переподключаюсь…');if(role==='guest'){const c=conn;conn=null;try{c.close()}catch(e){}retry(500)}}},5000);
 }
 $('newBtn').onclick=()=>openGame(newCode(),true);
 $('joinForm').onsubmit=e=>{e.preventDefault();const c=$('joinIn').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c))return say('Код — это 5 букв или цифр.');openGame(c,false)};
