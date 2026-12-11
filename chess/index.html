@@ -1914,7 +1914,8 @@ const G={'k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'};
 const VS='︎',PREFIX='alexchess-v1-';
 /* TURN: вставьте сюда адрес из панели Metered (…/api/v1/turn/credentials?apiKey=…), чтобы соединение шло и через строгие сети */
 const TURN_URL='';
-const BASE_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+const MT={username:'ee71c7f41be9fdbc81a483c0',credential:'VvTaiZEHLqMIwxXO'};
+const BASE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],...MT},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
 let iceServers=BASE_ICE,iceReady=null,fails=0,openT=null;
 function loadIce(){if(iceReady)return iceReady;iceReady=TURN_URL?fetch(TURN_URL).then(r=>r.json()).then(x=>{if(Array.isArray(x)&&x.length)iceServers=[...x,...BASE_ICE]}).catch(()=>{}):Promise.resolve();return iceReady}
 const mkPeer=id=>id?new Peer(id,{config:{iceServers}}):new Peer({config:{iceServers}});
